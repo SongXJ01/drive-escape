@@ -6,8 +6,13 @@ window.LANG = {
   subtitle: '{city} · 耗时&距离',
   searchPlaceholder: '搜索出发城市...',
   loading: '正在加载区划数据...',
+  loadingNear: '正在加载附近区县...',
+  loadingProgress: '正在加载区划 ({done}/{total})',
+  loadingExpand: '完善周边区划 ({done}/{total})',
+  loadingMeta: '已加载 {counties} 个区县 · {pct}%',
   loadingDriveTime: '正在优化驾车时间 ({done}/{total})...',
   loadingOverseas: '正在加载海外区划数据...',
+  loadingOverseasProgress: '正在加载海外区划 ({done}/{total})...',
   loadingAdmin: '加载行政区划...',
   loadingDetail: '加载详细区划...',
   legend: '图例',
@@ -24,5 +29,5 @@ window.LANG = {
   welcomeHeadline: '周末自驾逃离计划',
   welcomeSub: '输入出发城市，探索你的驾车逃离范围',
   welcomeQuickLabel: '热门城市',
-  welcomeCities: ['杭州', '上海', '北京', '成都', '西安']
+  welcomeCities: ['温州', '杭州', '上海', '南京', '宁波']
 };

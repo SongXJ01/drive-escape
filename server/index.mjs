@@ -187,7 +187,7 @@ async function fetchNominatim(q, limit, acceptLang) {
 }
 
 async function fetchPhoton(q, limit, lang) {
-  const langParam = lang === 'en' || lang === 'ja' ? '&lang=en' : '';
+  const langParam = lang === 'en' ? '&lang=en' : '';
   const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}${langParam}`;
   const r = await fetch(photonUrl, {
     headers: { 'User-Agent': 'DriveEscape/1.0 (contact@drive-escape.com)' },
@@ -280,7 +280,7 @@ async function handleApi(req, res, pathname, searchParams) {
     const cached = cacheGet(cacheKey);
     if (cached) return sendJson(res, 200, cached, { hit: true });
 
-    const acceptLang = lang === 'en' ? 'en' : lang === 'ja' ? 'ja' : 'zh';
+    const acceptLang = lang === 'en' ? 'en' : 'zh';
     try {
       let results;
       let source = 'nominatim';

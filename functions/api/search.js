@@ -1,4 +1,6 @@
-// Nominatim 代理 + 缓存
+// Nominatim 代理 + KV 缓存（一个月）
+import { cacheGet, cachePut, cachedJsonResponse } from '../_lib/cache.js';
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const q = url.searchParams.get('q');
@@ -10,26 +12,10 @@ export async function onRequest(context) {
   }
 
   const cacheKey = `search:${lang}:${limit}:${q}`;
-  const cache = context.env.DRIVE_ESCAPE_CACHE;
+  const cached = await cacheGet(context.env, cacheKey);
+  if (cached) return cachedJsonResponse(cached, { hit: true });
 
-  // 尝试读缓存
-  if (cache) {
-    try {
-      const cached = await cache.get(cacheKey);
-      if (cached) {
-        return new Response(cached, {
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'public, max-age=86400',
-            'Access-Control-Allow-Origin': '*',
-            'X-Cache': 'HIT'
-          }
-        });
-      }
-    } catch (e) {}
-  }
-
-  const acceptLang = lang === 'en' ? 'en' : lang === 'ja' ? 'ja' : 'zh';
+  const acceptLang = lang === 'en' ? 'en' : 'zh';
   const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&addressdetails=1&limit=${limit}&accept-language=${acceptLang}`;
 
   try {
@@ -46,22 +32,8 @@ export async function onRequest(context) {
     })) : [];
 
     const body = JSON.stringify(results);
-
-    // 写入缓存（24小时）
-    if (cache) {
-      try {
-        await cache.put(cacheKey, body, { expirationTtl: 86400 });
-      } catch (e) {}
-    }
-
-    return new Response(body, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=86400',
-        'Access-Control-Allow-Origin': '*',
-        'X-Cache': 'MISS'
-      }
-    });
+    await cachePut(context.env, cacheKey, body);
+    return cachedJsonResponse(body, { hit: false });
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), { status: 502 });
   }

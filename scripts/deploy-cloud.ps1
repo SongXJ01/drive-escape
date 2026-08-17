@@ -32,11 +32,15 @@ function Write-Step([string]$Message) {
   Write-Host ("==> " + $Message) -ForegroundColor Cyan
 }
 
-function Invoke-Remote([string]$BashCommand) {
-  $escaped = $BashCommand -replace "'", "'\''"
-  ssh -o BatchMode=yes $SshHost ("bash -lc '" + $escaped + "'")
-  if ($LASTEXITCODE -ne 0) {
-    throw ("remote failed: " + $BashCommand)
+function Invoke-RemoteScript([string]$LocalScriptPath) {
+  $remoteTmp = "/tmp/drive-escape-remote-" + [guid]::NewGuid().ToString("N").Substring(0, 12) + ".sh"
+  scp -o BatchMode=yes $LocalScriptPath "${SshHost}:${remoteTmp}"
+  if ($LASTEXITCODE -ne 0) { throw "scp remote helper failed" }
+  ssh -o BatchMode=yes $SshHost ("bash " + $remoteTmp)
+  $remoteExit = $LASTEXITCODE
+  ssh -o BatchMode=yes $SshHost ("rm -f " + $remoteTmp) | Out-Null
+  if ($remoteExit -ne 0) {
+    throw ("remote script failed (exit=$remoteExit): " + $LocalScriptPath)
   }
 }
 
@@ -153,7 +157,6 @@ if ($DryRun) {
 
 Write-Step "upload"
 $remoteArchive = "/tmp/drive-escape-deploy.tgz"
-$remoteSh = "/tmp/drive-escape-install.sh"
 scp -o BatchMode=yes $archive "${SshHost}:${remoteArchive}"
 if ($LASTEXITCODE -ne 0) { throw "scp failed" }
 
@@ -163,6 +166,7 @@ set -euo pipefail
 REMOTE_DIR='$RemotePath'
 PORT='$Port'
 REMOTE_TGZ='$remoteArchive'
+DO_RESTART='$([int](-not $SkipRestart))'
 
 mkdir -p "`$REMOTE_DIR"
 cd "`$REMOTE_DIR"
@@ -209,35 +213,35 @@ fi
 test -f server/index.mjs && echo server:ok
 test -f deploy/drive-escape.service && echo unit:ok
 test -f .env && echo env:ok
+
+if [[ "`$DO_RESTART" == "1" ]]; then
+  echo "==> restart + health"
+  cp "`$REMOTE_DIR/deploy/drive-escape.service" /etc/systemd/system/drive-escape.service
+  systemctl daemon-reload
+  systemctl enable drive-escape
+  systemctl restart drive-escape
+  if systemctl is-active --quiet firewalld; then
+    firewall-cmd --permanent --add-port=`$PORT/tcp >/dev/null || true
+    firewall-cmd --reload >/dev/null || true
+  fi
+  if [[ -x /opt/ai-toolbox/add-app.sh ]] && [[ ! -f /etc/nginx/apps-enabled/drive-escape.conf ]]; then
+    /opt/ai-toolbox/add-app.sh drive-escape "`$PORT" || true
+  fi
+  sleep 2
+  systemctl is-active drive-escape
+  curl -sS --connect-timeout 5 "http://127.0.0.1:`$PORT/api/health"
+  echo
+  curl -sS -o /dev/null -w "home=%{http_code}\n" "http://127.0.0.1:`$PORT/"
+else
+  echo "==> skip restart"
+fi
 "@
 
 $localSh = Join-Path $env:TEMP ("drive-escape-install-" + $stamp + ".sh")
 [System.IO.File]::WriteAllText($localSh, ($InstallSh -replace "`r`n", "`n"))
-scp -o BatchMode=yes $localSh "${SshHost}:${remoteSh}"
-if ($LASTEXITCODE -ne 0) { throw "scp install script failed" }
 
-Write-Step "remote extract + preserve .env/cache"
-Invoke-Remote ("chmod +x '" + $remoteSh + "' && bash '" + $remoteSh + "' && rm -f '" + $remoteSh + "'")
-
-if (-not $SkipRestart) {
-  Write-Step "restart + health"
-  $restartCmd = @(
-    "cp '" + $RemotePath + "/deploy/drive-escape.service' /etc/systemd/system/drive-escape.service",
-    "systemctl daemon-reload",
-    "systemctl enable drive-escape",
-    "systemctl restart drive-escape",
-    "if systemctl is-active --quiet firewalld; then firewall-cmd --permanent --add-port=" + $Port + "/tcp >/dev/null || true; firewall-cmd --reload >/dev/null || true; fi",
-    "if [[ -x /opt/ai-toolbox/add-app.sh ]] && [[ ! -f /etc/nginx/apps-enabled/drive-escape.conf ]]; then /opt/ai-toolbox/add-app.sh drive-escape " + $Port + " || true; fi",
-    "sleep 2",
-    "systemctl is-active drive-escape",
-    "curl -sS --connect-timeout 5 http://127.0.0.1:" + $Port + "/api/health",
-    "echo",
-    "curl -sS -o /dev/null -w 'home=%{http_code}\n' http://127.0.0.1:" + $Port + "/"
-  ) -join " && "
-  Invoke-Remote $restartCmd
-} else {
-  Write-Step "skip restart"
-}
+Write-Step "remote install"
+Invoke-RemoteScript $localSh
 
 Remove-Item -Recurse -Force $staging, $archive, $localSh -ErrorAction SilentlyContinue
 

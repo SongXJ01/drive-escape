@@ -1,4 +1,6 @@
-// OSRM 代理 + 缓存
+// OSRM 代理 + KV 缓存（一个月）
+import { cacheGet, cachePut, cachedJsonResponse } from '../_lib/cache.js';
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const coords = url.searchParams.get('coords'); // "lng1,lat1;lng2,lat2;..."
@@ -10,24 +12,8 @@ export async function onRequest(context) {
   }
 
   const cacheKey = `route:${coords}:${sources}:${destinations}`;
-  const cache = context.env.DRIVE_ESCAPE_CACHE;
-
-  // 尝试读缓存
-  if (cache) {
-    try {
-      const cached = await cache.get(cacheKey);
-      if (cached) {
-        return new Response(cached, {
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'public, max-age=604800',
-            'Access-Control-Allow-Origin': '*',
-            'X-Cache': 'HIT'
-          }
-        });
-      }
-    } catch (e) {}
-  }
+  const cached = await cacheGet(context.env, cacheKey);
+  if (cached) return cachedJsonResponse(cached, { hit: true });
 
   const osrmUrl = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=${sources}&destinations=${destinations}&annotations=duration,distance`;
 
@@ -46,21 +32,8 @@ export async function onRequest(context) {
       distances: data.distances
     });
 
-    // 写入缓存（7天）
-    if (cache) {
-      try {
-        await cache.put(cacheKey, body, { expirationTtl: 604800 });
-      } catch (e) {}
-    }
-
-    return new Response(body, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=604800',
-        'Access-Control-Allow-Origin': '*',
-        'X-Cache': 'MISS'
-      }
-    });
+    await cachePut(context.env, cacheKey, body);
+    return cachedJsonResponse(body, { hit: false });
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), { status: 502 });
   }

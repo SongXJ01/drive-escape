@@ -1,3 +1,6 @@
+// 高德驾车距离代理 + KV 缓存（一个月）
+import { cacheGet, cachePut, cachedJsonResponse } from '../_lib/cache.js';
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const origin = url.searchParams.get('origin');       // "lng,lat" (GCJ-02)
@@ -11,6 +14,10 @@ export async function onRequest(context) {
   if (!amapKey) {
     return new Response(JSON.stringify({ error: 'AMAP_KEY not configured' }), { status: 500 });
   }
+
+  const cacheKey = `amap-drive:${origin}:${destinations}`;
+  const cached = await cacheGet(context.env, cacheKey);
+  if (cached) return cachedJsonResponse(cached, { hit: true });
 
   // 高德距离测量 API: origins 和 destination 参数
   // origins: "lng1,lat1|lng2,lat2|..." 最多 100 个
@@ -34,13 +41,9 @@ export async function onRequest(context) {
     const durations = sorted.map(r => Number(r.duration));
     const distances = sorted.map(r => Number(r.distance));
 
-    return new Response(JSON.stringify({ durations, distances }), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=300',
-        'Access-Control-Allow-Origin': '*'
-      }
-    });
+    const body = JSON.stringify({ durations, distances });
+    await cachePut(context.env, cacheKey, body);
+    return cachedJsonResponse(body, { hit: false });
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), { status: 502 });
   }

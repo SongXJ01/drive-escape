@@ -1,3 +1,6 @@
+// 高德地理编码代理 + KV 缓存（一个月）
+import { cacheGet, cachePut, cachedJsonResponse } from '../_lib/cache.js';
+
 // GCJ-02 → WGS-84 转换（高德返回 GCJ-02，前端需要 WGS-84）
 const PI = Math.PI;
 const A = 6378245.0;
@@ -46,6 +49,10 @@ export async function onRequest(context) {
     return new Response(JSON.stringify({ error: 'AMAP_KEY not configured' }), { status: 500 });
   }
 
+  const cacheKey = `amap-geocode:${limit}:${q}`;
+  const cached = await cacheGet(context.env, cacheKey);
+  if (cached) return cachedJsonResponse(cached, { hit: true });
+
   const amapUrl = `https://restapi.amap.com/v3/place/text?keywords=${encodeURIComponent(q)}&city=&citylimit=false&output=json&offset=${limit}&key=${amapKey}`;
 
   try {
@@ -63,13 +70,11 @@ export async function onRequest(context) {
       const [gLng, gLat] = poi.location.split(',').map(Number);
       const [wLng, wLat] = gcj02ToWgs84(gLng, gLat);
 
-      // 构造 display_name：name, city, province
       const parts = [poi.name];
       if (poi.cityname) parts.push(poi.cityname);
       if (poi.pname && poi.pname !== poi.cityname) parts.push(poi.pname);
       const displayName = parts.join(', ');
 
-      // 判断 country_code
       let countryCode = 'cn';
       if (poi.pname && /海外|国外/.test(poi.pname)) countryCode = '';
 
@@ -81,13 +86,9 @@ export async function onRequest(context) {
       };
     });
 
-    return new Response(JSON.stringify(results), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=300',
-        'Access-Control-Allow-Origin': '*'
-      }
-    });
+    const body = JSON.stringify(results);
+    await cachePut(context.env, cacheKey, body);
+    return cachedJsonResponse(body, { hit: false });
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), { status: 502 });
   }

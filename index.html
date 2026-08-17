@@ -35,223 +35,407 @@
   <script src="lang/zh-CN.js?v=2" id="lang-script"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --sky-50: #f0f8ff;
+      --sky-100: #dceefb;
+      --sky-200: #b8dcf5;
+      --sky-300: #7ec4eb;
+      --sky-400: #4aa8e0;
+      --sky-500: #2b8fd4;
+      --sky-600: #1a73b8;
+      --sky-700: #155a94;
+      --ink: #16324a;
+      --ink-soft: #5a7a92;
+      --ink-mute: #8aa3b5;
+      --glass: rgba(255, 255, 255, 0.58);
+      --glass-strong: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --glass-border-soft: rgba(74, 168, 224, 0.22);
+      --shadow: 0 8px 32px rgba(26, 115, 184, 0.12);
+      --shadow-hover: 0 14px 40px rgba(26, 115, 184, 0.2);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-ui: "Outfit", "Noto Serif SC", sans-serif;
+      --font-display: "Noto Serif SC", "Outfit", serif;
+    }
 
-    #map { width: 100%; height: 100%; background: #e8e4d8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-ui);
+      color: var(--ink);
+      background: #d6ebf8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 欢迎屏显示时隐藏底层地图，避免瓦片从半透明背景透出 */
+    body:has(#welcome-screen:not(.hidden):not(.fade-out)) #map {
+      visibility: hidden;
+    }
+
+    #map { width: 100%; height: 100%; background: linear-gradient(160deg, #d6ebf8, #e8f4fc); }
+
+    /* ── 玻璃浮层公共 ── */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+    }
 
     /* 标题浮层 */
     .title-overlay {
       position: fixed;
-      top: 12px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 1000;
       text-align: center;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 10px 24px;
-      border-radius: 14px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid var(--glass-border);
+      padding: 12px 28px 11px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
       cursor: pointer;
       white-space: nowrap;
-      transition: box-shadow 0.15s;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease);
     }
     .title-overlay:hover {
-      box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      background: var(--glass-strong);
+      border-color: rgba(74, 168, 224, 0.45);
     }
     .title-overlay .en {
       font-size: 10px;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #666;
+      color: var(--ink-mute);
+      transition: color 0.3s var(--ease);
     }
+    .title-overlay:hover .en { color: var(--sky-500); }
     .title-overlay h1 {
-      font: 900 24px/1.2 "Noto Serif SC", serif;
-      color: #1c1c1c;
-      margin: 2px 0;
+      font: 900 24px/1.2 var(--font-display);
+      color: var(--ink);
+      margin: 3px 0 2px;
+      letter-spacing: 0.02em;
     }
     .title-overlay .sub {
-      font: 700 13px/1.2 "Noto Serif SC", serif;
-      color: #1a6e5c;
-      letter-spacing: 0.1em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: 700 13px/1.2 var(--font-display);
+      color: var(--sky-600);
+      letter-spacing: 0.08em;
+    }
+    .title-overlay .sub::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a73b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3v3M12 18v3M3 12h3M18 12h3'/%3E%3Cpath d='M12 12l4-2'/%3E%3C/svg%3E") center / contain no-repeat;
+      opacity: 0.85;
+      flex-shrink: 0;
     }
 
     /* 顶部右侧控件栏 */
     .top-controls {
       position: fixed;
-      top: 12px;
+      top: 14px;
       right: 16px;
       z-index: 1001;
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: flex-start;
     }
 
     /* 搜索框 */
-    .search-box {
-      width: 220px;
-    }
+    .search-box { width: 230px; }
     .search-box input {
       width: 100%;
-      padding: 8px 14px;
-      border: none;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      padding: 10px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      box-shadow: var(--shadow);
       font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
       outline: none;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: var(--font-ui);
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease);
     }
-    .search-box input::placeholder { color: #aaa; }
-    .search-box input:focus { box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
+    .search-box input::placeholder { color: var(--ink-mute); }
+    .search-box input:hover {
+      background: var(--glass-strong);
+      border-color: rgba(74, 168, 224, 0.4);
+      box-shadow: var(--shadow-hover);
+    }
+    .search-box input:focus {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: var(--sky-400);
+      box-shadow: 0 0 0 3px rgba(74, 168, 224, 0.22), var(--shadow-hover);
+      transform: translateY(-1px);
+    }
 
-    /* 语言切换器 */
-    .lang-switcher select {
-      padding: 8px 10px;
-      border: none;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
-      font-size: 12px;
-      outline: none;
-      font-family: system-ui, -apple-system, sans-serif;
-      cursor: pointer;
-      color: #333;
-      -webkit-appearance: none;
-      appearance: none;
-      padding-right: 22px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
+
+    /* 语言切换器（自定义分段单选） */
+    .lang-switcher {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      gap: 2px;
+      transition: box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
     }
+    .lang-switcher:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(74, 168, 224, 0.4);
+    }
+    .lang-switcher .lang-option {
+      appearance: none;
+      border: none;
+      background: transparent;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: 600 12px/1.2 var(--font-ui);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: background 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .lang-switcher .lang-option:hover {
+      color: var(--sky-600);
+    }
+    .lang-switcher .lang-option[aria-checked="true"] {
+      background: linear-gradient(135deg, var(--sky-500), var(--sky-600));
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(26, 115, 184, 0.35);
+    }
+    .lang-switcher .lang-option:focus-visible {
+      outline: 2px solid rgba(43, 143, 212, 0.45);
+      outline-offset: 2px;
+    }
+
+
     #search-results {
-      margin-top: 4px;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-hover);
       overflow: hidden;
       display: none;
+      animation: panelIn 0.28s var(--ease);
     }
     #search-results .result-item {
-      padding: 8px 14px;
+      padding: 10px 14px;
       font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      border-bottom: 1px solid rgba(0,0,0,0.05);
+      border-bottom: 1px solid rgba(43, 143, 212, 0.08);
+      transition: background 0.22s var(--ease), padding-left 0.22s var(--ease), color 0.22s var(--ease);
     }
     #search-results .result-item:last-child { border-bottom: none; }
-    #search-results .result-item:hover { background: rgba(26,110,92,0.08); }
+    #search-results .result-item:hover {
+      background: rgba(74, 168, 224, 0.12);
+      padding-left: 18px;
+      color: var(--sky-700);
+    }
     #search-results .result-item .result-sub {
       font-size: 11px;
-      color: #888;
+      font-weight: 400;
+      color: var(--ink-mute);
       margin-top: 2px;
     }
 
     /* Loading overlay */
     .loading-overlay {
       position: fixed;
-      bottom: 20px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 2000;
       display: none;
       pointer-events: none;
     }
-    .loading-overlay.active { display: flex; }
+    .loading-overlay.active { display: flex; animation: panelIn 0.3s var(--ease); }
     .loading-box {
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
-      padding: 8px 20px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       gap: 10px;
       font-size: 13px;
-      color: #333;
-      white-space: nowrap;
+      font-weight: 500;
+      color: var(--ink);
+      min-width: min(320px, calc(100vw - 40px));
+      max-width: calc(100vw - 24px);
     }
+
+    .loading-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    #loading-text {
+      line-height: 1.35;
+      white-space: normal;
+    }
+    .loading-meta {
+      display: none;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-mute);
+      letter-spacing: 0.02em;
+    }
+    .loading-meta.visible { display: block; }
+    .loading-bar {
+      display: none;
+      height: 4px;
+      background: rgba(43, 143, 212, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .loading-bar.visible { display: block; }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky-400), var(--sky-600));
+      border-radius: 999px;
+      transition: width 0.28s var(--ease);
+    }
+
     .loading-box .spinner {
       width: 16px; height: 16px;
-      border: 2px solid #e0e0e0;
-      border-top-color: #1a6e5c;
+      border: 2px solid rgba(74, 168, 224, 0.25);
+      border-top-color: var(--sky-500);
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.75s linear infinite;
       flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes driftCloud {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(18px); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes routeDash {
+      to { stroke-dashoffset: -40; }
+    }
 
     /* 图例 */
     .leaflet-control-zoom { display: none !important; }
     .legend {
       position: fixed;
-      left: 12px;
+      left: 14px;
       bottom: 24px;
       z-index: 1000;
-      width: 150px;
-      padding: 10px;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      width: 156px;
+      padding: 12px 12px 10px;
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
       font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease);
     }
-    .legend h3 { font-size: 12px; margin-bottom: 6px; }
+    .legend:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      background: var(--glass-strong);
+    }
+    .legend h3 {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
     .legend .item, .legend .band {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin: 3px 0;
+      gap: 7px;
+      margin: 4px 0;
+      transition: color 0.2s var(--ease);
     }
+    .legend .band:hover { color: var(--sky-700); }
     .legend .swatch {
       width: 16px; height: 10px;
-      border: 1px solid rgba(0,0,0,0.2);
+      border: 1px solid rgba(22, 50, 74, 0.12);
+      border-radius: 3px;
       flex-shrink: 0;
+      transition: transform 0.25s var(--ease);
     }
+    .legend .band:hover .swatch { transform: scale(1.12); }
     .legend .line-swatch {
       width: 16px; height: 0;
       flex-shrink: 0;
     }
-    .legend .line-swatch.city { border-top: 2px solid #6b4c8a; }
-    .legend .line-swatch.prov { border-top: 2px dashed #888; }
-    .legend .line-swatch.origin { border-top: 3px solid #e88; }
+    .legend .line-swatch.city { border-top: 2px solid #5b7db8; }
+    .legend .line-swatch.prov { border-top: 2px dashed #8aa3b5; }
+    .legend .line-swatch.origin { border-top: 3px solid #f08a6b; }
     .legend .hatch {
       width: 16px; height: 10px;
       flex-shrink: 0;
-      border: 1px solid rgba(0,0,0,0.2);
-      background: repeating-linear-gradient(45deg, #aa2211, #aa2211 3px, #fff 3px, #fff 6px);
+      border: 1px solid rgba(22, 50, 74, 0.12);
+      border-radius: 3px;
+      background: repeating-linear-gradient(45deg, #e85a45, #e85a45 3px, #fff 3px, #fff 6px);
     }
 
     /* 县区标签 */
     .county-label {
+      font-family: var(--font-ui);
       font-weight: 600;
       line-height: 1.2;
-      color: #111;
+      color: #16324a;
       text-align: center;
       white-space: pre;
       text-shadow:
-        -1px -1px 0 rgba(255,255,255,0.9),
-        1px -1px 0 rgba(255,255,255,0.9),
-        -1px 1px 0 rgba(255,255,255,0.9),
-        1px 1px 0 rgba(255,255,255,0.9),
-        0 0 4px rgba(255,255,255,0.8);
+        -1px -1px 0 rgba(255,255,255,0.92),
+        1px -1px 0 rgba(255,255,255,0.92),
+        -1px 1px 0 rgba(255,255,255,0.92),
+        1px 1px 0 rgba(255,255,255,0.92),
+        0 0 6px rgba(255,255,255,0.75);
       pointer-events: none;
       transform: translate(-50%, -50%);
     }
     .county-label.gray {
-      color: #888;
+      color: #8aa3b5;
       font-weight: 400;
       text-shadow:
         -1px -1px 0 rgba(255,255,255,0.7),
@@ -263,36 +447,62 @@
     /* 信息面板 */
     .info-panel {
       position: fixed;
-      right: 12px;
+      right: 14px;
       bottom: 24px;
       z-index: 1000;
-      padding: 12px 16px;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
-      border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+      padding: 14px 16px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-hover);
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
       display: none;
-      max-width: 220px;
+      max-width: 260px;
+      animation: panelIn 0.28s var(--ease);
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
     }
-    .info-panel h4 { font-size: 15px; margin-bottom: 4px; }
-    .info-panel .time { color: #1a6e5c; font-weight: 700; }
+    .info-panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 44px rgba(26, 115, 184, 0.22);
+    }
+    .info-panel h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .info-panel .region {
+      color: var(--sky-700);
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+    .info-panel .time { color: var(--sky-600); font-weight: 700; }
 
-    /* 隐藏 leaflet 默认控件样式 */
-    .leaflet-control-attribution { font-size: 9px !important; }
-    /* 移动端适配 — 保持 PC 版风格，只缩小 */
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255,255,255,0.55) !important;
+      backdrop-filter: blur(8px);
+      border-radius: 8px 0 0 0 !important;
+    }
+
     @media (max-width: 640px) {
       .title-overlay {
         top: 8px;
-        padding: 6px 14px;
+        padding: 7px 14px;
         width: auto;
         max-width: calc(100vw - 120px);
         white-space: nowrap;
+        border-radius: 14px;
       }
-      .title-overlay .en { font-size: 7px; }
+      .title-overlay .en { font-size: 7px; letter-spacing: 0.1em; }
       .title-overlay h1 { font-size: 15px; }
       .title-overlay .sub { font-size: 10px; }
+      .title-overlay .sub::before { width: 11px; height: 11px; }
 
       .top-controls {
         top: auto;
@@ -310,8 +520,9 @@
       }
       .top-controls input[type="text"] {
         width: 100%;
-        padding: 7px 12px;
+        padding: 8px 12px;
         font-size: 13px;
+        border-radius: 12px;
       }
       .top-controls .lang-switcher {
         position: fixed;
@@ -319,8 +530,8 @@
         right: 10px;
         z-index: 1002;
       }
-      .lang-switcher select {
-        padding: 6px 24px 6px 8px;
+      .lang-switcher .lang-option {
+        padding: 5px 10px;
         font-size: 11px;
       }
       #search-results { max-height: 200px; }
@@ -328,9 +539,10 @@
       .legend {
         left: 6px;
         bottom: 10px;
-        width: 80px;
-        padding: 5px;
+        width: 84px;
+        padding: 6px;
         font-size: 7px;
+        border-radius: 12px;
       }
       .legend h3 { font-size: 8px; margin-bottom: 3px; }
       .legend .item, .legend .band { gap: 3px; margin: 1px 0; }
@@ -344,12 +556,11 @@
         max-width: 160px;
         padding: 8px 10px;
         font-size: 11px;
+        border-radius: 12px;
       }
 
-
-
       .loading-overlay { bottom: 10px; }
-      .loading-box { font-size: 11px; padding: 5px 12px; }
+      .loading-box { font-size: 11px; padding: 6px 14px; }
     }
 
     /* ── 欢迎屏 ── */
@@ -357,94 +568,243 @@
       position: fixed;
       inset: 0;
       z-index: 2000;
-      background: #e8e4d8;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.5s ease;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 60% at 22% 18%, rgba(126, 196, 235, 0.42), transparent 62%),
+        radial-gradient(ellipse 70% 50% at 88% 18%, rgba(255, 255, 255, 0.38), transparent 58%),
+        linear-gradient(165deg, #c8e6f8 0%, #d9eef9 48%, #d4ebf7 100%);
+      transition: opacity 0.55s var(--ease);
     }
     #welcome-screen.fade-out {
       opacity: 0;
       pointer-events: none;
     }
     #welcome-screen.hidden { display: none; }
+
+    .welcome-sky {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .welcome-cloud {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      animation: driftCloud 14s ease-in-out infinite;
+    }
+    .welcome-cloud::before,
+    .welcome-cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+      filter: blur(14px);
+    }
+    .welcome-cloud.c1::before {
+      width: 72px;
+      height: 72px;
+      left: 0;
+      top: -18px;
+    }
+    .welcome-cloud.c1::after {
+      width: 96px;
+      height: 56px;
+      left: 38px;
+      top: -8px;
+      border-radius: 42px;
+    }
+    .welcome-cloud.c1 { top: 9%; left: 34%; }
+    .welcome-cloud.c2::before {
+      width: 54px;
+      height: 54px;
+      left: 0;
+      top: -12px;
+    }
+    .welcome-cloud.c2::after {
+      width: 72px;
+      height: 42px;
+      left: 28px;
+      top: -4px;
+      border-radius: 32px;
+    }
+    .welcome-cloud.c2 { top: 22%; right: 16%; animation-duration: 18s; animation-delay: -4s; }
+    .welcome-cloud.c3::before {
+      width: 62px;
+      height: 62px;
+      left: 0;
+      top: -14px;
+    }
+    .welcome-cloud.c3::after {
+      width: 84px;
+      height: 48px;
+      left: 34px;
+      top: -6px;
+      border-radius: 36px;
+    }
+    .welcome-cloud.c3 { top: 8%; right: 30%; animation-duration: 16s; animation-delay: -8s; opacity: 0.75; }
+    .welcome-horizon {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 28%;
+      background: linear-gradient(180deg, transparent, rgba(74, 168, 224, 0.12) 40%, rgba(43, 143, 212, 0.18));
+    }
+    .welcome-route {
+      position: absolute;
+      left: 50%;
+      bottom: 6%;
+      width: min(720px, 90vw);
+      transform: translateX(-50%);
+      opacity: 0.55;
+    }
+    .welcome-route path {
+      fill: none;
+      stroke: var(--sky-500);
+      stroke-width: 2;
+      stroke-dasharray: 8 10;
+      stroke-linecap: round;
+      animation: routeDash 2.4s linear infinite;
+    }
+    .welcome-route .car-mark {
+      fill: var(--sky-600);
+      animation: floatY 3.2s ease-in-out infinite;
+    }
+
     .welcome-card {
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 20px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.13);
-      padding: 44px 48px 40px;
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(22px) saturate(1.45);
+      -webkit-backdrop-filter: blur(22px) saturate(1.45);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
+      box-shadow:
+        0 20px 60px rgba(26, 115, 184, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      padding: 40px 44px 36px;
       width: 480px;
       max-width: 92vw;
       text-align: center;
+      animation: panelIn 0.55s var(--ease);
+      transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    }
+    .welcome-card:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 28px 70px rgba(26, 115, 184, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .welcome-brand-mark {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(126, 196, 235, 0.55), rgba(43, 143, 212, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(43, 143, 212, 0.2);
+      animation: floatY 4s ease-in-out infinite;
+    }
+    .welcome-brand-mark svg {
+      width: 28px;
+      height: 28px;
+      color: var(--sky-700);
     }
     .welcome-eyebrow {
-      font: 700 11px/1 system-ui, sans-serif;
-      letter-spacing: 0.12em;
+      font: 700 11px/1 var(--font-ui);
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #1a6e5c;
-      margin-bottom: 16px;
+      color: var(--sky-600);
+      margin-bottom: 14px;
     }
     .welcome-headline {
-      font: 900 26px/1.3 "Noto Serif SC", serif;
-      color: #1c1c1c;
+      font: 900 26px/1.3 var(--font-display);
+      color: var(--ink);
       margin-bottom: 10px;
+      letter-spacing: 0.01em;
     }
     .welcome-sub {
-      font: 400 14px/1.6 system-ui, sans-serif;
-      color: #888;
+      font: 400 14px/1.65 var(--font-ui);
+      color: var(--ink-soft);
       margin-bottom: 28px;
     }
-    .welcome-search-wrap {
-      position: relative;
-    }
+    .welcome-search-wrap { position: relative; }
     .welcome-search-wrap input {
       width: 100%;
-      padding: 12px 44px 12px 16px;
-      border: none;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.92);
-      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
-      font: 400 15px system-ui, sans-serif;
-      color: #1c1c1c;
+      padding: 14px 48px 14px 18px;
+      border: 1px solid rgba(74, 168, 224, 0.25);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 18px rgba(26, 115, 184, 0.08);
+      font: 500 15px var(--font-ui);
+      color: var(--ink);
       outline: none;
+      transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease), transform 0.3s var(--ease);
     }
-    .welcome-search-wrap input::placeholder { color: #aaa; }
+    .welcome-search-wrap input::placeholder { color: var(--ink-mute); }
+    .welcome-search-wrap input:hover {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(74, 168, 224, 0.45);
+    }
+    .welcome-search-wrap input:focus {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--sky-400);
+      box-shadow: 0 0 0 4px rgba(74, 168, 224, 0.2), 0 8px 24px rgba(26, 115, 184, 0.12);
+      transform: translateY(-1px);
+    }
     .welcome-search-wrap .welcome-search-icon {
       position: absolute;
-      right: 13px;
+      right: 14px;
       top: 50%;
       transform: translateY(-50%);
-      color: #1a6e5c;
-      font-size: 16px;
+      color: var(--sky-500);
+      font-size: 17px;
       pointer-events: none;
+      transition: color 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .welcome-search-wrap:focus-within .welcome-search-icon {
+      color: var(--sky-700);
+      transform: translateY(-50%) scale(1.08);
     }
     #welcome-results {
-      background: rgba(255,255,255,0.95);
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
-      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      margin-top: 8px;
       overflow: hidden;
       display: none;
       text-align: left;
+      animation: panelIn 0.25s var(--ease);
     }
     #welcome-results .result-item {
-      padding: 10px 16px;
+      padding: 11px 16px;
       font-size: 14px;
-      color: #333;
+      font-weight: 500;
+      color: var(--ink);
       cursor: pointer;
-      border-bottom: 1px solid rgba(0,0,0,0.05);
+      border-bottom: 1px solid rgba(43, 143, 212, 0.08);
+      transition: background 0.22s var(--ease), padding-left 0.22s var(--ease), color 0.22s var(--ease);
     }
     #welcome-results .result-item:last-child { border-bottom: none; }
-    #welcome-results .result-item:hover { background: rgba(26,110,92,0.08); }
-    .welcome-quick {
-      margin-top: 24px;
+    #welcome-results .result-item:hover {
+      background: rgba(74, 168, 224, 0.12);
+      padding-left: 20px;
+      color: var(--sky-700);
     }
+    .welcome-quick { margin-top: 26px; }
     .welcome-quick-label {
-      font: 400 12px system-ui, sans-serif;
-      color: #aaa;
-      margin-bottom: 10px;
+      font: 500 12px var(--font-ui);
+      color: var(--ink-mute);
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
     }
     .welcome-quick-cities {
       display: flex;
@@ -453,22 +813,29 @@
       justify-content: center;
     }
     .welcome-city-tag {
-      padding: 6px 14px;
-      border-radius: 20px;
-      background: rgba(26,110,92,0.08);
-      color: #1a6e5c;
-      font: 600 13px "Noto Serif SC", serif;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(74, 168, 224, 0.12);
+      color: var(--sky-700);
+      font: 600 13px var(--font-display);
       cursor: pointer;
-      border: none;
-      transition: background 0.15s;
+      border: 1px solid rgba(74, 168, 224, 0.18);
+      transition: background 0.28s var(--ease), transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease), color 0.28s var(--ease);
     }
     .welcome-city-tag:hover {
-      background: rgba(26,110,92,0.18);
+      background: rgba(43, 143, 212, 0.2);
+      border-color: rgba(43, 143, 212, 0.4);
+      color: var(--sky-700);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 20px rgba(43, 143, 212, 0.18);
     }
+    .welcome-city-tag:active { transform: translateY(0) scale(0.98); }
+
     #welcome-screen .lang-switcher {
       position: absolute;
       top: 16px;
       right: 16px;
+      z-index: 3;
     }
     .welcome-links {
       position: fixed;
@@ -485,53 +852,89 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font: 400 13px system-ui, -apple-system, sans-serif;
-      color: #999;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      font: 500 13px var(--font-ui);
+      color: var(--ink-soft);
       text-decoration: none;
-      transition: color 0.15s;
+      transition: color 0.28s var(--ease), background 0.28s var(--ease), transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
     }
-    .welcome-links a:hover { color: #1a6e5c; }
-    .welcome-links a svg { opacity: 0.7; }
+    .welcome-links a:hover {
+      color: var(--sky-700);
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(43, 143, 212, 0.15);
+    }
+    .welcome-links a svg { opacity: 0.75; transition: opacity 0.25s var(--ease); }
     .welcome-links a:hover svg { opacity: 1; }
+
     @media (max-width: 520px) {
-      .welcome-card { padding: 32px 24px 28px; }
+      .welcome-card { padding: 30px 22px 26px; border-radius: 20px; }
       .welcome-headline { font-size: 21px; }
+      .welcome-brand-mark { width: 44px; height: 44px; border-radius: 14px; margin-bottom: 12px; }
+      .welcome-brand-mark svg { width: 24px; height: 24px; }
+      .welcome-route { bottom: 4%; opacity: 0.35; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
+
 </head>
 <body>
 
 <div id="welcome-screen">
-  <div class="lang-switcher">
-    <select id="welcome-lang-select">
-      <option value="zh-CN">简体中文</option>
-      <option value="zh-TW">繁體中文</option>
-      <option value="ja">日本語</option>
-      <option value="en">English</option>
-    </select>
+  <div class="welcome-sky" aria-hidden="true">
+    <div class="welcome-cloud c1"></div>
+    <div class="welcome-cloud c2"></div>
+    <div class="welcome-cloud c3"></div>
+    <div class="welcome-horizon"></div>
+    <svg class="welcome-route" viewBox="0 0 720 80" preserveAspectRatio="xMidYMax meet">
+      <path d="M20 55 C120 20, 200 70, 300 40 S480 10, 560 45 S680 70, 700 35" />
+      <circle class="car-mark" cx="300" cy="40" r="5" />
+      <circle class="car-mark" cx="560" cy="45" r="3.5" opacity="0.7" />
+    </svg>
+  </div>
+  <div class="lang-switcher" id="welcome-lang-switcher" role="radiogroup" aria-label="Language">
+    <button type="button" class="lang-option" role="radio" data-lang="zh-CN" aria-checked="true">简体中文</button>
+    <button type="button" class="lang-option" role="radio" data-lang="en" aria-checked="false">English</button>
   </div>
   <div class="welcome-card">
+    <div class="welcome-brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 17h18" />
+        <path d="M5 17l1.5-5h11L19 17" />
+        <circle cx="7.5" cy="17" r="1.4" />
+        <circle cx="16.5" cy="17" r="1.4" />
+        <path d="M8 12l1.2-3.2a1 1 0 0 1 .95-.7h3.7a1 1 0 0 1 .95.7L16 12" />
+        <path d="M12 3v2.5M10.2 4.2l1.8 1.3M13.8 4.2L12 5.5" />
+      </svg>
+    </div>
     <div class="welcome-eyebrow" id="welcome-eyebrow">Drive Escape</div>
-    <div class="welcome-headline" id="welcome-headline">Where can you escape by car?</div>
-    <div class="welcome-sub" id="welcome-sub">Enter your city and explore how far you can drive in a weekend</div>
+    <div class="welcome-headline" id="welcome-headline">周末自驾逃离计划</div>
+    <div class="welcome-sub" id="welcome-sub">输入出发城市，探索你的驾车逃离范围</div>
     <div class="welcome-search-wrap">
-      <input type="text" id="welcome-input" autocomplete="off" spellcheck="false" placeholder="Search city..." />
+      <input type="text" id="welcome-input" autocomplete="off" spellcheck="false" placeholder="搜索出发城市..." />
       <span class="welcome-search-icon">⌕</span>
     </div>
     <div id="welcome-results"></div>
     <div class="welcome-quick">
-      <div class="welcome-quick-label" id="welcome-quick-label">Popular cities</div>
+      <div class="welcome-quick-label" id="welcome-quick-label">热门城市</div>
       <div class="welcome-quick-cities" id="welcome-quick-cities"></div>
     </div>
   </div>
   <div class="welcome-links">
-    <a href="https://github.com/benshandebiao/drive-escape" target="_blank" rel="noopener">
+    <a href="https://github.com/SongXJ01/drive-escape" target="_blank" rel="noopener">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       Open Source
-    </a>
-    <a href="https://x.com/benshandebiao" target="_blank" rel="noopener">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-      Twitter
     </a>
   </div>
 </div>
@@ -551,20 +954,22 @@
     <input type="text" id="city-search" placeholder="搜索出发城市..." />
     <div id="search-results"></div>
   </div>
-  <div class="lang-switcher">
-    <select id="lang-select">
-      <option value="zh-CN">简体中文</option>
-      <option value="zh-TW">繁體中文</option>
-      <option value="en">English</option>
-      <option value="ja">日本語</option>
-    </select>
+  <div class="lang-switcher" id="lang-switcher" role="radiogroup" aria-label="Language">
+    <button type="button" class="lang-option" role="radio" data-lang="zh-CN" aria-checked="true">中文</button>
+    <button type="button" class="lang-option" role="radio" data-lang="en" aria-checked="false">EN</button>
   </div>
 </div>
 
 <div class="loading-overlay" id="loading">
   <div class="loading-box">
     <div class="spinner"></div>
-    <div id="loading-text">正在加载区划数据...</div>
+    <div class="loading-content">
+      <div id="loading-text">正在加载区划数据...</div>
+      <div class="loading-meta" id="loading-meta"></div>
+      <div class="loading-bar" id="loading-bar">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -585,7 +990,12 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ── i18n ──
-const LANG_FILES = { 'zh-CN': 'lang/zh-CN.js', 'zh-TW': 'lang/zh-TW.js', en: 'lang/en.js', ja: 'lang/ja.js' };
+const LANG_FILES = { 'zh-CN': 'lang/zh-CN.js', en: 'lang/en.js' };
+const SUPPORTED_LANGS = new Set(Object.keys(LANG_FILES));
+
+function normalizeLang(code) {
+  return SUPPORTED_LANGS.has(code) ? code : 'zh-CN';
+}
 
 function t(key, vars) {
   let s = window.LANG?.[key] || key;
@@ -641,29 +1051,38 @@ function loadLang(code) {
     const old = document.getElementById('lang-script');
     const s = document.createElement('script');
     s.id = 'lang-script';
-    s.src = (LANG_FILES[code] || LANG_FILES['zh-CN']) + '?v=2';
+    s.src = LANG_FILES[normalizeLang(code)] + '?v=2';
     s.onload = () => { resolve(); };
     s.onerror = reject;
     old.parentNode.replaceChild(s, old);
   });
 }
 
-// 根据浏览器语言自动选择，localStorage 优先
+// 仅支持简体中文 / 英文；默认简体中文。localStorage 优先
 function detectLang() {
   const browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-  if (browserLang.startsWith('ja')) return 'ja';
-  if (browserLang.startsWith('zh-tw') || browserLang.startsWith('zh-hk') || browserLang.startsWith('zh-hant')) return 'zh-TW';
-  if (browserLang.startsWith('zh')) return 'zh-CN';
   if (browserLang.startsWith('en')) return 'en';
-  return 'en'; // 其他语言 fallback 英语
+  return 'zh-CN';
 }
 
 (function() {
-  const saved = localStorage.getItem('lang') || detectLang();
-  const sel = document.getElementById('lang-select');
-  const welcomeSel = document.getElementById('welcome-lang-select');
-  sel.value = saved;
-  if (welcomeSel) welcomeSel.value = saved;
+  const saved = normalizeLang(localStorage.getItem('lang') || detectLang());
+  localStorage.setItem('lang', saved);
+  const switchers = [
+    document.getElementById('lang-switcher'),
+    document.getElementById('welcome-lang-switcher'),
+  ].filter(Boolean);
+
+  function syncLangUI(code) {
+    switchers.forEach((group) => {
+      group.querySelectorAll('.lang-option').forEach((btn) => {
+        const active = btn.dataset.lang === code;
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+    });
+  }
+
+  syncLangUI(saved);
   if (saved !== 'zh-CN') {
     loadLang(saved).then(() => {
       // 确保 DOM 完全就绪后再更新文案
@@ -682,13 +1101,18 @@ function detectLang() {
     }
   }
   function onLangChange(code) {
-    localStorage.setItem('lang', code);
-    sel.value = code;
-    if (welcomeSel) welcomeSel.value = code;
-    loadLang(code).then(applyLang);
+    const next = normalizeLang(code);
+    localStorage.setItem('lang', next);
+    syncLangUI(next);
+    loadLang(next).then(applyLang);
   }
-  sel.addEventListener('change', () => onLangChange(sel.value));
-  if (welcomeSel) welcomeSel.addEventListener('change', () => onLangChange(welcomeSel.value));
+  switchers.forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('.lang-option');
+      if (!btn || !group.contains(btn)) return;
+      onLangChange(btn.dataset.lang);
+    });
+  });
 })();
 </script>
 <script>
@@ -708,20 +1132,24 @@ function shouldUseAmap() {
 
 // ── 色阶 ──
 const colorBands = [
-  { min: 0.0, max: 0.5, color: "#1a6e5c", label: "0–0.5h" },
-  { min: 0.5, max: 1.0, color: "#2d9f83", label: "0.5–1h" },
-  { min: 1.0, max: 1.5, color: "#6bab5e", label: "1–1.5h" },
-  { min: 1.5, max: 2.0, color: "#a3c44d", label: "1.5–2h" },
-  { min: 2.0, max: 2.5, color: "#d4d444", label: "2–2.5h" },
-  { min: 2.5, max: 3.0, color: "#e8c83a", label: "2.5–3h" },
-  { min: 3.0, max: 3.5, color: "#e8a43a", label: "3–3.5h" },
-  { min: 3.5, max: 4.0, color: "#dd7733", label: "3.5–4h" },
-  { min: 4.0, max: 4.5, color: "#cc4422", label: "4–4.5h" },
-  { min: 4.5, max: 5.0, color: "#aa2211", label: "4.5–5h" }
+  { min: 0.0, max: 0.5, color: "#1a73b8", label: "0–0.5h" },
+  { min: 0.5, max: 1.0, color: "#2b8fd4", label: "0.5–1h" },
+  { min: 1.0, max: 1.5, color: "#4aa8e0", label: "1–1.5h" },
+  { min: 1.5, max: 2.0, color: "#6bc4c2", label: "1.5–2h" },
+  { min: 2.0, max: 2.5, color: "#9dcb6e", label: "2–2.5h" },
+  { min: 2.5, max: 3.0, color: "#d4c84a", label: "2.5–3h" },
+  { min: 3.0, max: 3.5, color: "#e8b03a", label: "3–3.5h" },
+  { min: 3.5, max: 4.0, color: "#e8923a", label: "3.5–4h" },
+  { min: 4.0, max: 4.5, color: "#e8704a", label: "4–4.5h" },
+  { min: 4.5, max: 5.0, color: "#d94a3a", label: "4.5–5h" }
 ];
 
 const MAX_DRIVE_HOURS = 5.0; // 超过此时间的区县不显示
 const MAX_STRAIGHT_KM = 400; // 直线距离上限，防止飞地
+// 区划加载：只对可能进入可视驾车圈的市下钻区县，远市仅作灰色轮廓
+const CITY_DETAIL_MAX_KM = MAX_STRAIGHT_KM + 60;
+const CITY_PRIORITY_COUNT = 5; // 本省最近 N 市优先出图
+const NEAR_PROVINCE_KM = 650; // 参与加载的省中心距离（原 800，收紧减少无效省）
 
 // ── 34 个省级行政区 ──
 // 城市核心区坐标校准（Nominatim 对大面积行政区返回几何中心，不是主城区）
@@ -730,6 +1158,27 @@ const CITY_CENTERS = {
   '北京': [116.40, 39.91],    // 天安门
   '天津': [117.20, 39.13],    // 和平区
   '上海': [121.47, 31.23],    // 黄浦区
+  '杭州': [120.15, 30.28],    // 西湖/主城区
+  '温州': [120.70, 27.99],    // 鹿城/主城区
+  // 温州下属县市区（与 data/wenzhou-districts.json 对应）
+  '鹿城': [120.559924, 28.062487],
+  '龙湾': [120.819332, 27.882665],
+  '瓯海': [120.551173, 27.966589],
+  '洞头': [121.033762, 27.892626],
+  '永嘉': [120.662187, 28.330665],
+  '平阳': [120.381109, 27.633599],
+  '苍南': [120.447536, 27.395126],
+  '文成': [120.022316, 27.807567],
+  '泰顺': [119.877783, 27.531151],
+  '瑞安': [120.464981, 27.822065],
+  '乐清': [121.018675, 28.240760],
+  '龙港': [120.578115, 27.532706],
+  '南京': [118.80, 32.06],    // 新街口
+  '宁波': [121.55, 29.87],    // 海曙/主城区
+  '苏州': [120.62, 31.32],    // 姑苏
+  '合肥': [117.28, 31.86],    // 包河/主城区
+  '成都': [104.07, 30.67],    // 天府广场
+  '西安': [108.94, 34.34],    // 钟楼
   '呼伦贝尔': [119.77, 49.21],
   '酒泉': [98.49, 39.73],
   '哈密': [93.51, 42.83],
@@ -737,6 +1186,37 @@ const CITY_CENTERS = {
   '阿里': [80.11, 32.50],
   '那曲': [92.05, 31.48],
 };
+
+// 本地预设：含区划 + 驾车时间，热门城市秒开（跳过 DataV / OSRM）
+const CITY_PRESETS = {
+  '杭州': 'data/hangzhou.json',
+  '上海': 'data/shanghai.json',
+  '温州': 'data/wenzhou.json',
+  '南京': 'data/nanjing.json',
+  '宁波': 'data/ningbo.json',
+  '苏州': 'data/suzhou.json',
+  '合肥': 'data/hefei.json',
+  '北京': 'data/beijing.json',
+  '成都': 'data/chengdu.json',
+  '西安': 'data/xian.json',
+};
+
+// 温州县市区：复用 wenzhou 区划，驾车时间见 data/wenzhou-districts.json
+const WENZHOU_DISTRICT_KEYS = new Set([
+  '鹿城', '龙湾', '瓯海', '洞头', '永嘉', '平阳',
+  '苍南', '文成', '泰顺', '瑞安', '乐清', '龙港'
+]);
+const WENZHOU_FEATURES_URL = 'data/wenzhou.json';
+const WENZHOU_DISTRICTS_URL = 'data/wenzhou-districts.json';
+let _wenzhouFeaturesPromise = null;
+let _wenzhouDistrictsPromise = null;
+
+function normalizeCityName(name) {
+  return String(name || '')
+    .replace(/白族自治州$/, '')
+    .replace(/自治州$/, '')
+    .replace(/(市|区|县)$/, '');
+}
 
 const PROVINCES = [
   { code: 110000, name: "北京", center: [116.41, 39.90] },
@@ -775,6 +1255,10 @@ const PROVINCES = [
   { code: 820000, name: "澳门", center: [113.55, 22.20] }
 ];
 
+const PROVINCE_BY_CODE = Object.fromEntries(PROVINCES.map(p => [String(p.code), p.name]));
+// 直辖市：省与市同级
+const DIRECT_MUNICIPALITIES = new Set([110000, 120000, 310000, 500000]);
+
 // ── 图例 ──
 const bandList = document.getElementById("band-list");
 colorBands.forEach(b => {
@@ -792,19 +1276,38 @@ const map = L.map("map", {
   attributionControl: true
 });
 
-
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+// 必须保留引用：renderMap 清图层时不能靠 layer._url 判断（缓存秒开时易误删底图）
+const baseTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   maxZoom: 18,
   opacity: 0.3
 }).addTo(map);
 
+// 大量区划用 Canvas，避免 SVG 撑爆主线程导致底图瓦片不绘制
+const countyRenderer = L.canvas({ padding: 0.5 });
+
+function ensureBaseTileLayer() {
+  if (!map.hasLayer(baseTileLayer)) {
+    baseTileLayer.addTo(map);
+  }
+  if (baseTileLayer.bringToBack) baseTileLayer.bringToBack();
+}
+
+function refreshBaseMap(fitBoundsTarget) {
+  ensureBaseTileLayer();
+  map.invalidateSize({ animate: false });
+  if (fitBoundsTarget && fitBoundsTarget.isValid()) {
+    map.fitBounds(fitBoundsTarget, { padding: [30, 30] });
+  }
+  baseTileLayer.redraw();
+}
+
 // ── 全局状态 ──
 let currentOrigin = [120.15, 30.26]; // [lng, lat]
 let currentCityName = "杭州";
 let originAdcode = null;
-let driveDataMap = {};       // adcode → { name, time, dist, isOrigin, estimated }
+let driveDataMap = {};       // adcode → { name, time, dist, province, city, isOrigin, estimated }
+let cityNameByCode = {};     // 市级 adcode → 名称（hover 省市展示用）
 let allCountyFeatures = [];
 let allGrayFeatures = [];
 let allCityOutlines = [];
@@ -887,6 +1390,18 @@ function fmtTime(t) {
 
 function styleCounty(feature) {
   const d = getDriveData(feature);
+  const code = String(feature?.properties?.adcode || "");
+  const isOrigin = code === originAdcode || d?.isOrigin || d?.time === 0;
+  // Canvas 渲染无法用 SVG hatch，出发区用白底红框区分
+  if (isOrigin) {
+    return {
+      color: "#aa2211",
+      weight: 2.5,
+      opacity: 1,
+      fillOpacity: 0.9,
+      fillColor: "#ffffff"
+    };
+  }
   return {
     color: "#fff",
     weight: 1,
@@ -899,14 +1414,26 @@ function styleCounty(feature) {
 // ── Loading ──
 const loadingEl = document.getElementById("loading");
 const loadingText = document.getElementById("loading-text");
+const loadingBar = document.getElementById("loading-bar");
+const loadingBarFill = document.getElementById("loading-bar-fill");
 
-function showLoading(msg) {
+function showLoading(msg, progress = null) {
   if (welcomeVisible) return; // 欢迎屏显示时不显示 loading
   loadingText.textContent = msg;
+  if (typeof progress === "number" && progress >= 0) {
+    const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+    loadingBarFill.style.width = pct + "%";
+    loadingBar.classList.add("visible");
+  } else {
+    loadingBar.classList.remove("visible");
+    loadingBarFill.style.width = "0%";
+  }
   loadingEl.classList.add("active");
 }
 function hideLoading() {
   loadingEl.classList.remove("active");
+  loadingBar.classList.remove("visible");
+  loadingBarFill.style.width = "0%";
 }
 
 // ── 信息面板 ──
@@ -914,13 +1441,66 @@ const infoPanel = document.getElementById("info");
 const infoName = document.getElementById("info-name");
 const infoDetail = document.getElementById("info-detail");
 
-function showInfo(dd) {
+function provinceCodeFromAdcode(adcode) {
+  const n = Number(adcode);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return String(Math.floor(n / 10000) * 10000);
+}
+
+function cityCodeFromAdcode(adcode) {
+  const n = Number(adcode);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  const prov = Math.floor(n / 10000) * 10000;
+  if (DIRECT_MUNICIPALITIES.has(prov)) return String(prov);
+  return String(Math.floor(n / 100) * 100);
+}
+
+function resolveRegion(feature, dd) {
+  const code = String(feature?.properties?.adcode || '');
+  const routes = feature?.properties?.acroutes;
+  let province = dd?.province || '';
+  let city = dd?.city || '';
+
+  if (!province) {
+    const pCode = routes?.[1] != null ? String(routes[1]) : provinceCodeFromAdcode(code);
+    province = PROVINCE_BY_CODE[pCode] || cityNameByCode[pCode] || '';
+  }
+  if (!city) {
+    const parent = feature?.properties?.parent?.adcode;
+    const cCode = parent != null
+      ? String(parent)
+      : (routes?.[2] != null ? String(routes[2]) : cityCodeFromAdcode(code));
+    city = cityNameByCode[cCode] || '';
+    if (!city) {
+      const pCode = provinceCodeFromAdcode(code);
+      if (DIRECT_MUNICIPALITIES.has(Number(pCode))) city = province;
+    }
+  }
+
+  // 避免与区县名重复（如县级市本身）
+  if (city && (city === dd?.name || city === province)) {
+    // 直辖市只保留省级名；普通省若市名=区名则仍显示省·市
+    if (city === province) city = '';
+  }
+  return { province, city };
+}
+
+function formatRegionLine(province, city) {
+  const parts = [];
+  if (province) parts.push(province);
+  if (city && city !== province) parts.push(city);
+  return parts.length ? `<div class="region">${parts.join(' · ')}</div>` : '';
+}
+
+function showInfo(dd, feature) {
   if (!dd) { infoPanel.style.display = "none"; return; }
   const isOrigin = dd.isOrigin || dd.time === 0;
+  const { province, city } = resolveRegion(feature, dd);
+  const regionHtml = formatRegionLine(province, city);
   infoName.textContent = isOrigin ? `🚗 ${dd.name}（${t('origin')}）` : dd.name;
   infoDetail.innerHTML = isOrigin
-    ? `<span class="time">${t('originLabel')}</span>`
-    : `<span class="time">🕐 ${fmtTime(dd.time)} ${t('timeUnit')}</span> · ${dd.dist} km${dd.estimated ? ' ' + t('estimated') : ''}`;
+    ? `${regionHtml}<span class="time">${t('originLabel')}</span>`
+    : `${regionHtml}<span class="time">🕐 ${fmtTime(dd.time)} ${t('timeUnit')}</span> · ${dd.dist} km${dd.estimated ? ' ' + t('estimated') : ''}`;
   infoPanel.style.display = "block";
 }
 
@@ -1010,6 +1590,20 @@ searchInput.addEventListener("input", () => {
 
 // ── 统一搜索抽象：根据 shouldUseAmap() 切换 Nominatim / 高德 ──
 async function geocodeSearch(query, lang, limit) {
+  // 本地已知城市坐标回退（Nominatim 在国内常超时/502）
+  const localKey = CITY_CENTERS[query] ? query : normalizeCityName(query);
+  const localHit = CITY_CENTERS[query] || CITY_CENTERS[localKey];
+  if (localHit) {
+    return [{
+      displayName: query,
+      name: localKey,
+      sub: WENZHOU_DISTRICT_KEYS.has(localKey) ? '温州' : '',
+      lon: localHit[0],
+      lat: localHit[1],
+      countryCode: 'cn'
+    }];
+  }
+
   if (shouldUseAmap()) {
     const url = `/api/amap-geocode?q=${encodeURIComponent(query)}&limit=${limit}`;
     const res = await fetch(url);
@@ -1087,9 +1681,17 @@ function geoURL(code) {
   return `/api/geo?code=${code}`;
 }
 
-async function fetchJSON(url, timeoutMs = 8000) {
+// 内存缓存：切换邻近城市时复用已拉过的省/市 GeoJSON
+const geoCache = new Map();
+
+async function fetchJSON(url, timeoutMs = 8000, signal) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const onAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) { clearTimeout(timer); throw new DOMException('Aborted', 'AbortError'); }
+    signal.addEventListener('abort', onAbort, { once: true });
+  }
   try {
     const r = await fetch(url, { signal: controller.signal });
     clearTimeout(timer);
@@ -1098,7 +1700,18 @@ async function fetchJSON(url, timeoutMs = 8000) {
   } catch(e) {
     clearTimeout(timer);
     throw e;
+  } finally {
+    if (signal) signal.removeEventListener('abort', onAbort);
   }
+}
+
+async function fetchGeoJSON(code, signal) {
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  const key = String(code);
+  if (geoCache.has(key)) return geoCache.get(key);
+  const json = await fetchJSON(geoURL(code), 8000, signal);
+  geoCache.set(key, json);
+  return json;
 }
 
 // 并发控制：最多同时 N 个请求
@@ -1115,51 +1728,123 @@ async function parallelLimit(tasks, limit = 5) {
   return results;
 }
 
+function cityFeatureCenter(f) {
+  return f?.properties?.centroid || f?.properties?.center || null;
+}
+
+function mergeCityResult(city, provOutline) {
+  if (!city) return;
+  if (city.outline) allCityOutlines.push(city.outline);
+
+  const cityCode = String(city.adcode || city.outline?.properties?.adcode || '');
+  const cityName = city.outline?.properties?.name || cityNameByCode[cityCode] || '';
+  if (cityCode && cityName) cityNameByCode[cityCode] = cityName;
+
+  const provCode = String(
+    provOutline?.properties?.adcode
+    || city.outline?.properties?.parent?.adcode
+    || provinceCodeFromAdcode(cityCode)
+    || ''
+  );
+  const province = PROVINCE_BY_CODE[provCode] || provOutline?.properties?.name || cityNameByCode[provCode] || '';
+  if (provCode && province) cityNameByCode[provCode] = province;
+
+  const region = {
+    province: province || (DIRECT_MUNICIPALITIES.has(Number(provCode)) ? cityName : ''),
+    city: DIRECT_MUNICIPALITIES.has(Number(provCode)) ? '' : cityName
+  };
+
+  for (const county of city.counties) {
+    allCountyFeatures.push(county);
+    const code = String(county?.properties?.adcode || "");
+    const cname = county?.properties?.name || "";
+    const center = cityFeatureCenter(county);
+    if (center && !driveDataMap[code]) {
+      const est = estimateDriveTime(center[0], center[1]);
+      driveDataMap[code] = { name: cname, time: est.time, dist: est.dist, estimated: true, ...region };
+    } else if (driveDataMap[code] && !driveDataMap[code].province) {
+      Object.assign(driveDataMap[code], region);
+    }
+  }
+  if (city.counties.length === 0 && city.outline) {
+    allCountyFeatures.push(city.outline);
+    const code = String(city.outline?.properties?.adcode || "");
+    const cname = city.outline?.properties?.name || "";
+    const center = cityFeatureCenter(city.outline);
+    if (center && !driveDataMap[code]) {
+      const est = estimateDriveTime(center[0], center[1]);
+      driveDataMap[code] = { name: cname, time: est.time, dist: est.dist, estimated: true, ...region };
+    } else if (driveDataMap[code] && !driveDataMap[code].province) {
+      Object.assign(driveDataMap[code], region);
+    }
+  }
+}
+
 // 加载省下面所有市 → 每个市的区县
 // 直辖市 adcode（省级 _full 直接返回区级，不需要再往下钻）
-const DIRECT_MUNICIPALITIES = new Set([110000, 120000, 310000, 500000]);
 
-async function loadProvinceCounties(provAdcode) {
+async function loadProvinceCounties(provAdcode, { signal, onCity, originLng, originLat } = {}) {
   try {
-    const json = await fetchJSON(geoURL(provAdcode));
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    const json = await fetchGeoJSON(provAdcode, signal);
     const features = json.features || [];
     const provOutline = features.find(f => Number(f?.properties?.adcode) === provAdcode) || null;
     const cities = features.filter(f => Number(f?.properties?.adcode || 0) !== provAdcode);
 
     // 直辖市：省级 _full 返回的子级就是区，直接用
     if (DIRECT_MUNICIPALITIES.has(provAdcode)) {
+      const result = { adcode: provAdcode, counties: cities, outline: provOutline };
+      if (onCity) onCity(result, provOutline);
       return {
         provAdcode, provOutline,
-        cityResults: [{ adcode: provAdcode, counties: cities, outline: provOutline }]
+        cityResults: [result]
       };
     }
 
-    // 普通省：并发限制加载每个市的区县（最多5个同时）
-    const cityTasks = cities.map(city => async () => {
+    // 按距出发点远近优先加载邻近市（首屏更快）
+    const oLng = originLng ?? currentOrigin[0];
+    const oLat = originLat ?? currentOrigin[1];
+    const sortedCities = cities.slice().sort((a, b) => {
+      const ca = cityFeatureCenter(a);
+      const cb = cityFeatureCenter(b);
+      const da = ca ? haversine(oLng, oLat, ca[0], ca[1]) : 1e9;
+      const db = cb ? haversine(oLng, oLat, cb[0], cb[1]) : 1e9;
+      return da - db;
+    });
+
+    // 普通省：并发限制加载每个市的区县
+    const cityTasks = sortedCities.map(city => async () => {
+      if (signal?.aborted) return null;
       const cityCode = Number(city?.properties?.adcode);
       try {
-        const cj = await fetchJSON(geoURL(cityCode));
+        const cj = await fetchGeoJSON(cityCode, signal);
         const counties = (cj.features || []).filter(f => {
           const parent = Number(f?.properties?.parent?.adcode || 0);
           return parent === cityCode;
         });
-        return { adcode: cityCode, counties, outline: city };
+        const result = { adcode: cityCode, counties, outline: city };
+        if (onCity) onCity(result, provOutline);
+        return result;
       } catch(e) {
-        return { adcode: cityCode, counties: [], outline: city };
+        if (e.name === 'AbortError') return null;
+        const result = { adcode: cityCode, counties: [], outline: city };
+        if (onCity) onCity(result, provOutline);
+        return result;
       }
     });
-    const cityResults = await parallelLimit(cityTasks, 5);
+    const cityResults = (await parallelLimit(cityTasks, 6)).filter(Boolean);
 
     return { provAdcode, provOutline, cityResults };
   } catch(e) {
+    if (e.name === 'AbortError') throw e;
     return { provAdcode, provOutline: null, cityResults: [] };
   }
 }
 
 // 加载省级轮廓（市级，不展开区县）
-async function loadProvinceCities(provAdcode) {
+async function loadProvinceCities(provAdcode, signal) {
   try {
-    const json = await fetchJSON(geoURL(provAdcode));
+    const json = await fetchGeoJSON(provAdcode, signal);
     const features = json.features || [];
     const provOutline = features.find(f => Number(f?.properties?.adcode) === provAdcode) || null;
     const cities = features.filter(f => Number(f?.properties?.adcode || 0) !== provAdcode);
@@ -1167,6 +1852,74 @@ async function loadProvinceCities(provAdcode) {
   } catch(e) {
     return { provAdcode, provOutline: null, cities: [] };
   }
+}
+
+async function loadWenzhouFeatures() {
+  if (!_wenzhouFeaturesPromise) {
+    _wenzhouFeaturesPromise = fetchJSON(WENZHOU_FEATURES_URL, 20000).catch(e => {
+      _wenzhouFeaturesPromise = null;
+      throw e;
+    });
+  }
+  return _wenzhouFeaturesPromise;
+}
+
+async function loadWenzhouDistricts() {
+  if (!_wenzhouDistrictsPromise) {
+    _wenzhouDistrictsPromise = fetchJSON(WENZHOU_DISTRICTS_URL, 20000).catch(e => {
+      _wenzhouDistrictsPromise = null;
+      throw e;
+    });
+  }
+  return _wenzhouDistrictsPromise;
+}
+
+async function tryLoadPreset(name) {
+  const key = normalizeCityName(name);
+
+  // 温州下属县市区：共享区划 + 各区独立驾车时间
+  if (WENZHOU_DISTRICT_KEYS.has(key)) {
+    try {
+      const [base, bundle] = await Promise.all([loadWenzhouFeatures(), loadWenzhouDistricts()]);
+      const dist = bundle?.districts?.[key];
+      if (base?.features?.length && dist?.driveData) {
+        return { features: base.features, driveData: dist.driveData };
+      }
+    } catch (e) {}
+  }
+
+  const path = CITY_PRESETS[key];
+  if (!path) return null;
+  try {
+    const data = await fetchJSON(path, 20000);
+    if (data?.features?.length && data?.driveData && typeof data.driveData === 'object') {
+      return data;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function applyPresetData(preset, lng, lat) {
+  allCountyFeatures = preset.features;
+  allGrayFeatures = [];
+  allCityOutlines = [];
+  allGrayCityOutlines = [];
+  driveDataMap = { ...preset.driveData };
+  activeLayers._provOutlines = [];
+
+  // 同步到 localStorage，后续同坐标切回时也走本地缓存
+  const cacheKey = `drive_${lng.toFixed(2)}_${lat.toFixed(2)}`;
+  try {
+    const driveCache = {};
+    for (const [code, d] of Object.entries(driveDataMap)) {
+      if (d && !d.estimated) {
+        driveCache[code] = { name: d.name, time: d.time, dist: d.dist };
+      }
+    }
+    if (Object.keys(driveCache).length) {
+      localStorage.setItem(cacheKey, JSON.stringify(driveCache));
+    }
+  } catch (e) {}
 }
 
 // ── OSRM 批量驾车时间 ──
@@ -1232,17 +1985,20 @@ async function fetchOSRMBatch(originLng, originLat, destinations, signal) {
 
 // ── 渲染地图 ──
 function renderMap(skipFitBounds = false) {
-  // 清除旧图层（OSRM 刷新时需要重新渲染）
+  // 清除旧叠加层（保留底图与标注层；先收集再删除，避免 eachLayer 迭代中误伤）
   const savedProvOutlines = activeLayers._provOutlines;
-  // 暴力清除所有非底图图层，确保没有残留色块
+  for (const layer of activeLayers) {
+    if (layer && map.hasLayer(layer)) map.removeLayer(layer);
+  }
+  const stray = [];
   map.eachLayer(layer => {
-    if (layer !== labelLayer && !layer._url) { // 保留 tileLayer（有 _url）和 labelLayer
-      map.removeLayer(layer);
-    }
+    if (layer !== baseTileLayer && layer !== labelLayer) stray.push(layer);
   });
+  stray.forEach(layer => map.removeLayer(layer));
   activeLayers = [];
   activeLayers._provOutlines = savedProvOutlines;
   labelLayer.clearLayers();
+  ensureBaseTileLayer();
 
   // 找 origin adcode
   originAdcode = null;
@@ -1266,10 +2022,10 @@ function renderMap(skipFitBounds = false) {
   if (allGrayFeatures.length) {
     const grayLayer = L.geoJSON({ type: "FeatureCollection", features: allGrayFeatures }, {
       style: {
-        color: "#ccc",
+        color: "#c5d5e2",
         weight: 0.5,
         opacity: 0.5,
-        fillColor: "#e5e2da",
+        fillColor: "#e2eef6",
         fillOpacity: 0.45
       },
       onEachFeature(feature, layer) {
@@ -1304,49 +2060,26 @@ function renderMap(skipFitBounds = false) {
     return true;
   });
 
-  // 县区填充层
+  // 县区填充层（Canvas：缓存大数据量时 SVG 会导致底图不刷新）
   const countyLayer = L.geoJSON({ type: "FeatureCollection", features: visibleFeatures }, {
+    renderer: countyRenderer,
     style: styleCounty,
     onEachFeature(feature, layer) {
-      const code = String(feature?.properties?.adcode || "");
-      const isOriginCounty = (code === originAdcode);
-
       layer.on("mouseover", () => {
         countyLayer.resetStyle();
-        layer.setStyle({ weight: 2.5, color: "#333", fillOpacity: 0.9 });
+        layer.setStyle({ weight: 2.5, color: "#1a73b8", fillOpacity: 0.92 });
         layer.bringToFront();
         activeLayers.forEach(l => { if (l._isCityBorder || l._isProvBorder) l.bringToFront(); });
-        showInfo(getDriveData(feature));
-        // 恢复 origin hatch
-        countyLayer.eachLayer(l => {
-          const lc = String(l.feature?.properties?.adcode || "");
-          if (lc === originAdcode && l._path && lc !== code) {
-            l._path.setAttribute("fill", "url(#originHatch)");
-            l._path.setAttribute("fill-opacity", "1");
-          }
-        });
+        showInfo(getDriveData(feature), feature);
       });
       layer.on("mouseout", () => {
         countyLayer.resetStyle(layer);
         infoPanel.style.display = "none";
-        if (isOriginCounty && layer._path) {
-          layer._path.setAttribute("fill", "url(#originHatch)");
-          layer._path.setAttribute("fill-opacity", "1");
-        }
       });
       layer.on("click", e => {
         L.DomEvent.stopPropagation(e);
-        showInfo(getDriveData(feature));
+        showInfo(getDriveData(feature), feature);
       });
-
-      if (isOriginCounty) {
-        layer.on("add", () => {
-          if (layer._path) {
-            layer._path.style.fill = "url(#originHatch)";
-            layer._path.style.fillOpacity = "1";
-          }
-        });
-      }
     }
   }).addTo(map);
   activeLayers.push(countyLayer);
@@ -1366,7 +2099,7 @@ function renderMap(skipFitBounds = false) {
     style(f) {
       const originCityCode = originAdcode ? Number(originAdcode.slice(0,4) + "00") : 0;
       const isOrigin = Number(f?.properties?.adcode) === originCityCode;
-      return { color: isOrigin ? "#e88" : "rgba(255,255,255,0.5)", weight: isOrigin ? 2.5 : 1.5, opacity: isOrigin ? 0.8 : 0.6, fill: false };
+      return { color: isOrigin ? "#f08a6b" : "rgba(255,255,255,0.55)", weight: isOrigin ? 2.5 : 1.5, opacity: isOrigin ? 0.85 : 0.6, fill: false };
     },
     interactive: false
   }).addTo(map);
@@ -1377,47 +2110,37 @@ function renderMap(skipFitBounds = false) {
   const provinceOutlines = activeLayers._provOutlines || [];
   if (provinceOutlines.length) {
     const provBorderLayer = L.geoJSON({ type: "FeatureCollection", features: provinceOutlines }, {
-      style: { color: "#888", weight: 2, dashArray: "6 6", fill: false, opacity: 0.8 },
+      style: { color: "#8aa3b5", weight: 2, dashArray: "6 6", fill: false, opacity: 0.8 },
       interactive: false
     }).addTo(map);
     provBorderLayer._isProvBorder = true;
     activeLayers.push(provBorderLayer);
   }
 
-  // SVG hatch
-  setTimeout(() => {
-    const svg = map.getPanes().overlayPane.querySelector("svg");
-    if (svg) {
-      let defs = svg.querySelector("defs") || svg.insertBefore(document.createElementNS("http://www.w3.org/2000/svg", "defs"), svg.firstChild);
-      if (!svg.querySelector("#originHatch")) {
-        const pat = document.createElementNS("http://www.w3.org/2000/svg", "pattern");
-        pat.setAttribute("id", "originHatch");
-        pat.setAttribute("patternUnits", "userSpaceOnUse");
-        pat.setAttribute("width", "8");
-        pat.setAttribute("height", "8");
-        pat.setAttribute("patternTransform", "rotate(45)");
-        const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        bg.setAttribute("width", "8"); bg.setAttribute("height", "8"); bg.setAttribute("fill", "#fff");
-        const ln = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        ln.setAttribute("x", "0"); ln.setAttribute("y", "0");
-        ln.setAttribute("width", "4"); ln.setAttribute("height", "8"); ln.setAttribute("fill", "#aa2211");
-        pat.appendChild(bg); pat.appendChild(ln);
-        defs.appendChild(pat);
-      }
-    }
-  }, 200);
-
   // fitBounds（仅首次渲染，OSRM 刷新时不动视野）— 只基于可见区县
+  // 缓存秒开时主线程刚画完大量区划，需等一帧再 invalidateSize，否则底图瓦片常空白
+  let fitTarget = null;
   if (!skipFitBounds && visibleFeatures.length) {
-    const fitBounds = L.latLngBounds();
+    fitTarget = L.latLngBounds();
     visibleFeatures.forEach(f => {
       const c = f?.properties?.centroid || f?.properties?.center;
-      if (c) fitBounds.extend(L.latLng(c[1], c[0]));
+      if (c) fitTarget.extend(L.latLng(c[1], c[0]));
     });
-    if (fitBounds.isValid()) map.fitBounds(fitBounds, { padding: [30, 30] });
+    if (!fitTarget.isValid()) fitTarget = null;
   }
 
-  updateLabels();
+  const runViewRefresh = () => {
+    refreshBaseMap(skipFitBounds ? null : fitTarget);
+    updateLabels();
+  };
+  // OSRM 增量刷新不必延迟；首屏/缓存秒开需要等布局与欢迎屏后再拉瓦片
+  if (skipFitBounds) {
+    ensureBaseTileLayer();
+    updateLabels();
+  } else {
+    requestAnimationFrame(() => requestAnimationFrame(runViewRefresh));
+  }
+
   map.off("zoomend moveend", updateLabels);
   map.on("zoomend moveend", updateLabels);
 }
@@ -1447,11 +2170,13 @@ async function switchCity(name, lng, lat, countryCode) {
   const signal = currentCityAbortController.signal;
 
   // 0. 校准城市中心坐标（Nominatim 对大面积城市返回几何中心，不是主城区）
-  const corrected = CITY_CENTERS[name] || CITY_CENTERS[name.replace(/市$/, '').replace(/白族自治州$/, '').replace(/自治州$/, '')];
+  const cityKey = normalizeCityName(name);
+  const corrected = CITY_CENTERS[name] || CITY_CENTERS[cityKey];
   if (corrected) {
     lng = corrected[0]; lat = corrected[1];
+    name = cityKey;
   } else {
-    const osm = await getCityCenter(name.replace(/市$/, ''), lng, lat);
+    const osm = await getCityCenter(cityKey, lng, lat);
     if (osm) { lng = osm[0]; lat = osm[1]; }
   }
 
@@ -1477,6 +2202,16 @@ async function switchCity(name, lng, lat, countryCode) {
   // 4. loading
   showLoading(t('loading'));
 
+  // 4.5 热门城市本地预设：秒开，跳过 DataV + OSRM
+  const preset = await tryLoadPreset(name);
+  if (preset) {
+    applyPresetData(preset, lng, lat);
+    renderMap();
+    hideLoading();
+    updateURL(name);
+    return;
+  }
+
   // 5. 判断是否在中国范围内
   const isChina = countryCode === 'cn' || (!countryCode && lat > 17 && lat < 55 && lng > 73 && lng < 136);
 
@@ -1485,48 +2220,113 @@ async function switchCity(name, lng, lat, countryCode) {
   allCityOutlines = [];
   allGrayCityOutlines = [];
   driveDataMap = {};
+  cityNameByCode = {};
   const provinceOutlines = [];
 
   if (isChina) {
-    // 中国：用 DataV API
+    // 中国：按距出发点由近到远加载省份，首屏尽快出图，其余梯度补全
     const nearProvinces = [];
     for (const prov of PROVINCES) {
       if (prov.code >= 710000) continue;
       const dist = haversine(lng, lat, prov.center[0], prov.center[1]);
-      if (dist < 800) nearProvinces.push(prov); // 800km 确保覆盖大省边缘区县
+      if (dist < 800) nearProvinces.push({ ...prov, dist }); // 800km 确保覆盖大省边缘区县
     }
+    nearProvinces.sort((a, b) => a.dist - b.dist);
 
-    const nearData = await parallelLimit(nearProvinces.map(p => () => loadProvinceCounties(p.code)), 3);
+    const totalProv = nearProvinces.length;
+    let doneProv = 0;
+    let hasPainted = false;
+    let lastPaintAt = 0;
+    const seenCityCodes = new Set();
+    const seenProvOutlines = new Set();
 
-    for (const prov of nearData) {
-      if (prov.provOutline) provinceOutlines.push(prov.provOutline);
-      for (const city of prov.cityResults) {
-        allCityOutlines.push(city.outline);
-        for (const county of city.counties) {
-          allCountyFeatures.push(county);
-          const code = String(county?.properties?.adcode || "");
-          const cname = county?.properties?.name || "";
-          const center = county?.properties?.centroid || county?.properties?.center;
-          if (center) {
-            const est = estimateDriveTime(center[0], center[1]);
-            driveDataMap[code] = { name: cname, time: est.time, dist: est.dist, estimated: true };
-          }
+    const updateGeoProgress = () => {
+      // 省内已出图但省未记完成时给一点软进度，避免进度条长时间停在 0
+      const soft = (doneProv < totalProv && allCountyFeatures.length > 0) ? 0.35 : 0;
+      const ratio = totalProv ? Math.min(0.99, (doneProv + soft) / totalProv) : 0;
+      showLoading(
+        t('loadingProgress', {
+          done: String(doneProv),
+          total: String(totalProv || 1),
+          counties: String(allCountyFeatures.length)
+        }),
+        ratio
+      );
+    };
+
+    const paintMap = (force = false) => {
+      if (signal.aborted || !allCountyFeatures.length) return;
+      const now = performance.now();
+      // 节流：避免每个市都全量重绘；首屏与强制刷新立即执行
+      if (!force && hasPainted && now - lastPaintAt < 450) return;
+      lastPaintAt = now;
+      activeLayers._provOutlines = provinceOutlines;
+      renderMap(hasPainted); // 仅首次 fitBounds
+      hasPainted = true;
+    };
+
+    const onCity = (city, provOutline) => {
+      if (signal.aborted || !city) return;
+      if (provOutline) {
+        const pCode = String(provOutline?.properties?.adcode || '');
+        if (pCode && !seenProvOutlines.has(pCode)) {
+          seenProvOutlines.add(pCode);
+          provinceOutlines.push(provOutline);
         }
-        if (city.counties.length === 0 && city.outline) {
-          allCountyFeatures.push(city.outline);
-          const code = String(city.outline?.properties?.adcode || "");
-          const cname = city.outline?.properties?.name || "";
-          const center = city.outline?.properties?.centroid || city.outline?.properties?.center;
-          if (center) {
-            const est = estimateDriveTime(center[0], center[1]);
-            driveDataMap[code] = { name: cname, time: est.time, dist: est.dist, estimated: true };
-          }
+      }
+      const cCode = String(city.adcode || city.outline?.properties?.adcode || '');
+      if (cCode && seenCityCodes.has(cCode)) return;
+      if (cCode) seenCityCodes.add(cCode);
+      mergeCityResult(city, provOutline);
+      updateGeoProgress();
+      // 首屏：有数据就尽快画；之后靠节流补画
+      paintMap(!hasPainted);
+    };
+
+    updateGeoProgress();
+
+    if (totalProv > 0) {
+      // 最近省优先完整加载（通常即本省），尽快首屏
+      try {
+        await loadProvinceCounties(nearProvinces[0].code, {
+          signal, onCity, originLng: lng, originLat: lat
+        });
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+      if (signal.aborted) return;
+      doneProv = 1;
+      updateGeoProgress();
+      paintMap(true);
+
+      // 其余省并行补全（近的排在前面）
+      const rest = nearProvinces.slice(1);
+      if (rest.length) {
+        try {
+          await parallelLimit(rest.map(p => async () => {
+            if (signal.aborted) return;
+            try {
+              await loadProvinceCounties(p.code, {
+                signal, onCity, originLng: lng, originLat: lat
+              });
+            } catch (e) {
+              if (e.name === 'AbortError') throw e;
+            }
+            if (signal.aborted) return;
+            doneProv++;
+            updateGeoProgress();
+            paintMap(true);
+          }), 3);
+        } catch (e) {
+          if (e.name === 'AbortError') return;
         }
       }
     }
+    if (signal.aborted) return;
+    paintMap(true);
   } else {
     // 海外：用 Overpass API 获取行政边界
-    showLoading(t('loadingOverseas'));
+    showLoading(t('loadingOverseas'), 0);
 
     // 根据国家选择合适的行政级别
     const isJapan = countryCode === 'jp';
@@ -1556,10 +2356,16 @@ async function switchCity(name, lng, lat, countryCode) {
       { radius: 150000, levels: "8", labelKey: "loadingDetail" }
     ];
 
-    for (const q of queries) {
+    let overseasPainted = false;
+    for (let qi = 0; qi < queries.length; qi++) {
+      if (signal.aborted) return;
+      const q = queries[qi];
       // fallback 查询只在前面数据太少时才执行
       if (q.fallback && allCountyFeatures.length >= 10) continue;
-      showLoading(t(q.labelKey));
+      showLoading(
+        t('loadingOverseasProgress', { done: String(qi), total: String(queries.length) }),
+        qi / queries.length
+      );
       const query = `[out:json][timeout:90];
         relation["boundary"="administrative"]["admin_level"~"^(${q.levels})$"]
         (around:${q.radius},${lat},${lng});
@@ -1568,7 +2374,8 @@ async function switchCity(name, lng, lat, countryCode) {
       try {
         const res = await fetch("https://overpass-api.de/api/interpreter", {
           method: "POST",
-          body: "data=" + encodeURIComponent(query)
+          body: "data=" + encodeURIComponent(query),
+          signal
         });
         const data = await res.json();
 
@@ -1649,11 +2456,25 @@ async function switchCity(name, lng, lat, countryCode) {
             seenIds.add(rCode);
           });
         }
+
+        // 每完成一层行政级别就刷新地图
+        if (allCountyFeatures.length) {
+          activeLayers._provOutlines = provinceOutlines;
+          renderMap(overseasPainted);
+          overseasPainted = true;
+        }
+        showLoading(
+          t('loadingOverseasProgress', { done: String(qi + 1), total: String(queries.length) }),
+          (qi + 1) / queries.length
+        );
       } catch (e) {
+        if (e.name === 'AbortError') return;
         console.error("Overpass API error:", e);
       }
     }
   }
+
+  if (signal.aborted) return;
 
   activeLayers._provOutlines = provinceOutlines;
 
@@ -1697,7 +2518,7 @@ async function switchCity(name, lng, lat, countryCode) {
     }
 
     // 串行逐批请求，每批完成后刷新
-    showLoading(t('loadingDriveTime', { done: '0', total: String(batches.length) }));
+    showLoading(t('loadingDriveTime', { done: '0', total: String(batches.length) }), 0);
     for (let bi = 0; bi < batches.length; bi++) {
       if (signal.aborted) break;
       const batch = batches[bi];
@@ -1714,7 +2535,10 @@ async function switchCity(name, lng, lat, countryCode) {
         }
       });
       if (signal.aborted) break;
-      showLoading(t('loadingDriveTime', { done: String(bi + 1), total: String(batches.length) }));
+      showLoading(
+        t('loadingDriveTime', { done: String(bi + 1), total: String(batches.length) }),
+        (bi + 1) / batches.length
+      );
       renderMap(true);
     }
     if (!signal.aborted) hideLoading();
@@ -1768,7 +2592,11 @@ function dismissWelcome() {
   if (!ws) return;
   welcomeVisible = false;
   ws.classList.add('fade-out');
-  setTimeout(() => ws.classList.add('hidden'), 500);
+  setTimeout(() => {
+    ws.classList.add('hidden');
+    // 欢迎屏卸掉后强制刷新底图尺寸与瓦片（缓存路径常在此之前就已 render）
+    refreshBaseMap(null);
+  }, 500);
 }
 
 // 点击标题卡片回到欢迎屏
@@ -1853,9 +2681,9 @@ async function welcomeSelectCity(name) {
     // 有 URL 参数：跳过欢迎屏，直接加载
     dismissWelcome();
     // 立即用 urlCity 更新标题/图例/搜索框，不等语言文件加载
-    const _lang = localStorage.getItem('lang') || detectLang();
-    const _subtitleSuffix = { 'zh-CN': '耗时&距离', 'zh-TW': '耗時&距離', 'ja': '所要時間&距離', 'en': 'Time & Distance' }[_lang] || 'Time & Distance';
-    const _originPrefix = { 'zh-CN': '出发市', 'zh-TW': '出發市', 'ja': '出発市', 'en': 'Origin City' }[_lang] || 'Origin City';
+    const _lang = normalizeLang(localStorage.getItem('lang') || detectLang());
+    const _subtitleSuffix = { 'zh-CN': '耗时&距离', 'en': 'Time & Distance' }[_lang] || '耗时&距离';
+    const _originPrefix = { 'zh-CN': '出发市', 'en': 'Origin City' }[_lang] || '出发市';
     document.getElementById("title-sub").textContent = `${urlCity} · ${_subtitleSuffix}`;
     document.getElementById("legend-origin").textContent = `${_originPrefix} (${urlCity})`;
     document.title = urlCity;
