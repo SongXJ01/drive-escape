@@ -6,11 +6,13 @@ window.LANG = {
   subtitle: '{city} · 耗时&距离',
   searchPlaceholder: '搜索出发城市...',
   loading: '正在加载区划数据...',
+  loadingPreset: '正在加载本地地图...',
   loadingNear: '正在加载附近区县...',
   loadingProgress: '正在加载区划 ({done}/{total})',
   loadingExpand: '完善周边区划 ({done}/{total})',
   loadingMeta: '已加载 {counties} 个区县 · {pct}%',
   loadingDriveTime: '正在优化驾车时间 ({done}/{total})...',
+  loadingDriveBackground: '地图已可浏览，正在优化驾车时间 ({done}/{total})...',
   loadingOverseas: '正在加载海外区划数据...',
   loadingOverseasProgress: '正在加载海外区划 ({done}/{total})...',
   loadingAdmin: '加载行政区划...',
@@ -21,6 +23,8 @@ window.LANG = {
   provinceBorder: '省界',
   cityBorder: '市界',
   originLabel: '出发地',
+  infoTime: '耗时',
+  infoDist: '距离',
   timeUnit: '小时',
   estimated: '(估算)',
   pageTitle: '周末自驾逃离计划 - {city}版',
@@ -29,5 +33,6 @@ window.LANG = {
   welcomeHeadline: '周末自驾逃离计划',
   welcomeSub: '输入出发城市，探索你的驾车逃离范围',
   welcomeQuickLabel: '热门城市',
-  welcomeCities: ['温州', '杭州', '上海', '南京', '宁波']
+  welcomeCities: ['温州', '杭州', '上海', '南京', '宁波'],
+  backToHome: '返回首页'
 };

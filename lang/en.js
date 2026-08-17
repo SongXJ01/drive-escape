@@ -6,11 +6,13 @@ window.LANG = {
   subtitle: '{city} · Time & Distance',
   searchPlaceholder: 'Search departure city...',
   loading: 'Loading district data...',
+  loadingPreset: 'Loading local map data...',
   loadingNear: 'Loading nearby districts...',
   loadingProgress: 'Loading districts ({done}/{total})',
   loadingExpand: 'Expanding nearby districts ({done}/{total})',
   loadingMeta: '{counties} districts · {pct}%',
   loadingDriveTime: 'Optimizing drive time ({done}/{total})...',
+  loadingDriveBackground: 'Map ready · refining drive times ({done}/{total})...',
   loadingOverseas: 'Loading overseas district data...',
   loadingOverseasProgress: 'Loading overseas districts ({done}/{total})...',
   loadingAdmin: 'Loading administrative districts...',
@@ -21,6 +23,8 @@ window.LANG = {
   provinceBorder: 'Province Border',
   cityBorder: 'City Border',
   originLabel: 'Departure',
+  infoTime: 'Time',
+  infoDist: 'Distance',
   timeUnit: 'hrs',
   estimated: '(est.)',
   pageTitle: 'Weekend Drive Escape - {city}',
@@ -29,5 +33,6 @@ window.LANG = {
   welcomeHeadline: 'Weekend Self-Drive Escape Plan',
   welcomeSub: 'Enter your city and explore how far you can drive in a weekend',
   welcomeQuickLabel: 'Popular cities',
-  welcomeCities: ['London', 'Paris', 'Tokyo', 'Shanghai', 'Sydney']
+  welcomeCities: ['London', 'Paris', 'Tokyo', 'Shanghai', 'Sydney'],
+  backToHome: 'Back to home'
 };
