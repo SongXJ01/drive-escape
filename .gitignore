@@ -1,0 +1,7 @@
+.vercel
+.dev.vars
+.env
+data/cache/
+data/server-cache/
+node_modules/
+.wrangler/

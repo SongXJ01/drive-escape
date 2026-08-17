@@ -1,0 +1,14 @@
+name = "drive-escape"
+compatibility_date = "2026-08-17"
+pages_build_output_dir = "."
+
+# 查询结果 KV 缓存（代码侧 TTL = 一个月）
+# 本地开发：npx wrangler pages dev . --kv=DRIVE_ESCAPE_CACHE
+# 线上：Cloudflare Dashboard → Pages → drive-escape → Settings → Functions
+#       → KV namespace bindings → Variable name: DRIVE_ESCAPE_CACHE
+# 或取消下方注释并填入真实 namespace id：
+#   npx wrangler kv namespace create DRIVE_ESCAPE_CACHE
+# [[kv_namespaces]]
+# binding = "DRIVE_ESCAPE_CACHE"
+# id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+# preview_id = "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"

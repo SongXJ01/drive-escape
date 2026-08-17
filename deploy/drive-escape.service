@@ -1,0 +1,19 @@
+[Unit]
+Description=Drive Escape weekend driving map
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/drive-escape
+EnvironmentFile=-/opt/drive-escape/.env
+# 与文枢题库相同：安全组出站 443 未通时走本机 SSH 反向隧道
+Environment=HTTPS_PROXY=http://127.0.0.1:18080
+Environment=HTTP_PROXY=http://127.0.0.1:18080
+Environment=NO_PROXY=127.0.0.1,localhost,10.0.0.0/8,169.254.0.0/16
+ExecStart=/usr/bin/node /opt/drive-escape/server/index.mjs
+Restart=on-failure
+RestartSec=3
+# 默认端口在 .env 中设为 8766，勿与文枢题库 8765 冲突
+
+[Install]
+WantedBy=multi-user.target

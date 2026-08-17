@@ -1,0 +1,8 @@
+{
+  "name": "drive-escape",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.mjs",
+    "deploy:cloud": "powershell -ExecutionPolicy Bypass -File scripts/deploy-cloud.ps1"
+  }
+}

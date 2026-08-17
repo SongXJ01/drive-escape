@@ -1,0 +1,14 @@
+{
+  "name": "drive-escape-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static + API server for drive-escape (Cloudflare Functions compatible)",
+  "main": "index.mjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node index.mjs"
+  }
+}
