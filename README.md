@@ -64,28 +64,7 @@ node server/index.mjs
 wrangler pages deploy . --project-name drive-escape
 ```
 
-### 云服务器一键部署
-
-将本机最新版同步到云服务器（打包上传 → 重启 systemd → 健康检查）。流程对齐「文枢题库」；本服务占用 **8766**，不与 8765 冲突。
-
-```powershell
-npm run deploy:cloud
-# 或
-powershell -ExecutionPolicy Bypass -File scripts/deploy-cloud.ps1
-```
-
-常用参数：
-
-```powershell
-.\scripts\deploy-cloud.ps1 -DryRun        # 只预览打包内容，不上传
-.\scripts\deploy-cloud.ps1 -SkipRestart  # 仅同步，不重启
-.\scripts\deploy-cloud.ps1 -Port 8766    # 默认端口，勿改成 8765
-```
-
-- 依赖：本机 SSH 别名 `cloud-server`（免密）
-- 不会覆盖服务器 `.env` 与 `data/server-cache`
-- 公网地址：http://119.45.137.185:8766
-- 完整说明见 [docs/服务器部署.md](docs/服务器部署.md)
+云服务器私有运维说明（IP / SSH / 一键脚本参数等）见本机 `DEPLOY.local.md`，该文件不入库。
 
 ## 开源协议
 

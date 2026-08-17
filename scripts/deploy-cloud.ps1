@@ -11,6 +11,7 @@
 #   -SshHost      SSH 主机别名 (默认 cloud-server)
 #   -RemotePath   远程目录 (默认 /opt/drive-escape)
 #   -Port         服务端口 (默认 8766，勿与文枢题库 8765 冲突)
+#   -PublicHost   可选公网主机名/IP，仅用于结束时打印访问 URL（见 DEPLOY.local.md）
 
 [CmdletBinding()]
 param(
@@ -18,7 +19,8 @@ param(
   [switch]$SkipRestart,
   [string]$SshHost = "cloud-server",
   [string]$RemotePath = "/opt/drive-escape",
-  [int]$Port = 8766
+  [int]$Port = 8766,
+  [string]$PublicHost = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -241,6 +243,9 @@ Remove-Item -Recurse -Force $staging, $archive, $localSh -ErrorAction SilentlyCo
 
 Write-Host ""
 Write-Host "Deploy finished." -ForegroundColor Green
-Write-Host ("  URL   : http://119.45.137.185:" + $Port)
-Write-Host ("  Health: curl http://119.45.137.185:" + $Port + "/api/health")
+if ($PublicHost) {
+  Write-Host ("  URL   : http://" + $PublicHost + ":" + $Port)
+  Write-Host ("  Health: curl http://" + $PublicHost + ":" + $Port + "/api/health")
+}
 Write-Host ("  SSH   : ssh " + $SshHost + " 'curl -s http://127.0.0.1:" + $Port + "/api/health'")
+Write-Host "  (ops notes: DEPLOY.local.md — local only, not in git)"

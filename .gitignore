@@ -5,3 +5,5 @@ data/cache/
 data/server-cache/
 node_modules/
 .wrangler/
+DEPLOY.local.md
+docs/服务器部署.md
