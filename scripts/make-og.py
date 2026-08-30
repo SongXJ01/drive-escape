@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 WIDTH = 1200
 HEIGHT = 630
-TITLE_LINES = ("周末自驾", "逃离计划")
+TITLE_LINES = ("城市周边", "自驾计划")
 EYEBROW = "周末路线探索"
 SUBTITLE = "输入出发城市，看看周末能开多远"
 DOMAIN = "drive-escape.pomodiary.com"

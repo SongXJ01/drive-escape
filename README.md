@@ -1,4 +1,4 @@
-# 🚗 周末自驾逃离计划
+# 🚗 城市周边自驾计划
 
 选一个城市，一眼看清 5 小时驾车圈内所有区县。
 
@@ -19,7 +19,7 @@
 
 | 组件 | 方案 |
 |------|------|
-| 地图渲染 | Leaflet + OpenStreetMap |
+| 地图渲染 | Leaflet + 高德底图（中文）/ OpenStreetMap（英文） |
 | 中国区划 | DataV GeoJSON API |
 | 海外区划 | Overpass API |
 | 驾车时间 | OSRM Table API（默认） / 高德驾车 API（国内） |

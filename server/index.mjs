@@ -6,12 +6,11 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
+import { CACHE_TTL_MS, cacheGet, cachePut, getCacheBackend, initCache } from './cache.mjs';
+import { warmPopularCities } from './warm-cache.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const CACHE_DIR = path.join(ROOT, 'data', 'server-cache');
-const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CACHE_CONTROL = `public, max-age=${Math.floor(CACHE_TTL_MS / 1000)}`;
 
 const PORT = Number(process.env.PORT || 8766);
@@ -34,38 +33,6 @@ const MIME = {
   '.map': 'application/json',
   '.txt': 'text/plain; charset=utf-8',
 };
-
-fs.mkdirSync(CACHE_DIR, { recursive: true });
-
-function cachePath(key) {
-  const hash = createHash('sha256').update(key).digest('hex');
-  return path.join(CACHE_DIR, `${hash}.json`);
-}
-
-function cacheGet(key) {
-  try {
-    const p = cachePath(key);
-    if (!fs.existsSync(p)) return null;
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
-    if (!raw || typeof raw.body !== 'string') return null;
-    if (Date.now() - (raw.ts || 0) > CACHE_TTL_MS) {
-      fs.unlinkSync(p);
-      return null;
-    }
-    return raw.body;
-  } catch {
-    return null;
-  }
-}
-
-function cachePut(key, body) {
-  try {
-    const value = typeof body === 'string' ? body : JSON.stringify(body);
-    fs.writeFileSync(cachePath(key), JSON.stringify({ ts: Date.now(), body: value }));
-  } catch {
-    // ignore cache failures
-  }
-}
 
 function sendJson(res, status, body, { hit = false, extraHeaders = {}, maxAge } = {}) {
   const text = typeof body === 'string' ? body : JSON.stringify(body);
@@ -204,6 +171,7 @@ async function handleApi(req, res, pathname, searchParams) {
       service: 'drive-escape',
       port: PORT,
       useAmap: USE_AMAP && !!AMAP_KEY,
+      cacheBackend: getCacheBackend(),
     }, { maxAge: 0 });
   }
 
@@ -219,7 +187,7 @@ async function handleApi(req, res, pathname, searchParams) {
       return sendJson(res, 400, { error: 'invalid code' }, { maxAge: 0 });
     }
     const cacheKey = `geo:${code}`;
-    const cached = cacheGet(cacheKey);
+    const cached = await cacheGet(cacheKey);
     if (cached) return sendJson(res, 200, cached, { hit: true });
 
     const target = `https://geo.datav.aliyun.com/areas_v3/bound/${code}_full.json`;
@@ -229,7 +197,7 @@ async function handleApi(req, res, pathname, searchParams) {
       });
       if (!r.ok) throw new Error(`${r.status}`);
       const data = await r.text();
-      cachePut(cacheKey, data);
+      await cachePut(cacheKey, data);
       return sendJson(res, 200, data, { hit: false });
     } catch (e) {
       return sendJson(res, 502, { error: e.message }, { maxAge: 0 });
@@ -244,7 +212,7 @@ async function handleApi(req, res, pathname, searchParams) {
       return sendJson(res, 400, { error: 'missing coords or destinations' }, { maxAge: 0 });
     }
     const cacheKey = `route:${coords}:${sources}:${destinations}`;
-    const cached = cacheGet(cacheKey);
+    const cached = await cacheGet(cacheKey);
     if (cached) return sendJson(res, 200, cached, { hit: true });
 
     const osrmUrl = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=${sources}&destinations=${destinations}&annotations=duration,distance`;
@@ -263,7 +231,7 @@ async function handleApi(req, res, pathname, searchParams) {
         return sendJson(res, 200, { durations: [], distances: [] }, { maxAge: 0 });
       }
       const body = JSON.stringify({ durations: data.durations, distances: data.distances });
-      cachePut(cacheKey, body);
+      await cachePut(cacheKey, body);
       return sendJson(res, 200, body, { hit: false });
     } catch (e) {
       return sendJson(res, 502, { error: e.message }, { maxAge: 0 });
@@ -277,7 +245,7 @@ async function handleApi(req, res, pathname, searchParams) {
     if (!q) return sendJson(res, 400, { error: 'missing q' }, { maxAge: 0 });
 
     const cacheKey = `search:${lang}:${limit}:${q}`;
-    const cached = cacheGet(cacheKey);
+    const cached = await cacheGet(cacheKey);
     if (cached) return sendJson(res, 200, cached, { hit: true });
 
     const acceptLang = lang === 'en' ? 'en' : 'zh';
@@ -291,7 +259,7 @@ async function handleApi(req, res, pathname, searchParams) {
         source = 'photon';
       }
       const body = JSON.stringify(results);
-      cachePut(cacheKey, body);
+      await cachePut(cacheKey, body);
       return sendJson(res, 200, body, { hit: false, extraHeaders: { 'X-Geocode-Source': source } });
     } catch (e) {
       return sendJson(res, 502, { error: e.message }, { maxAge: 0 });
@@ -308,7 +276,7 @@ async function handleApi(req, res, pathname, searchParams) {
       return sendJson(res, 500, { error: 'AMAP_KEY not configured' }, { maxAge: 0 });
     }
     const cacheKey = `amap-drive:${origin}:${destinations}`;
-    const cached = cacheGet(cacheKey);
+    const cached = await cacheGet(cacheKey);
     if (cached) return sendJson(res, 200, cached, { hit: true });
 
     const amapUrl = `https://restapi.amap.com/v3/distance?origins=${encodeURIComponent(destinations)}&destination=${encodeURIComponent(origin)}&type=1&key=${AMAP_KEY}`;
@@ -323,7 +291,7 @@ async function handleApi(req, res, pathname, searchParams) {
         durations: sorted.map((x) => Number(x.duration)),
         distances: sorted.map((x) => Number(x.distance)),
       });
-      cachePut(cacheKey, body);
+      await cachePut(cacheKey, body);
       return sendJson(res, 200, body, { hit: false });
     } catch (e) {
       return sendJson(res, 502, { error: e.message }, { maxAge: 0 });
@@ -338,7 +306,7 @@ async function handleApi(req, res, pathname, searchParams) {
       return sendJson(res, 500, { error: 'AMAP_KEY not configured' }, { maxAge: 0 });
     }
     const cacheKey = `amap-geocode:${limit}:${q}`;
-    const cached = cacheGet(cacheKey);
+    const cached = await cacheGet(cacheKey);
     if (cached) return sendJson(res, 200, cached, { hit: true });
 
     const amapUrl = `https://restapi.amap.com/v3/place/text?keywords=${encodeURIComponent(q)}&city=&citylimit=false&output=json&offset=${limit}&key=${AMAP_KEY}`;
@@ -364,7 +332,7 @@ async function handleApi(req, res, pathname, searchParams) {
         };
       });
       const body = JSON.stringify(results);
-      cachePut(cacheKey, body);
+      await cachePut(cacheKey, body);
       return sendJson(res, 200, body, { hit: false });
     } catch (e) {
       return sendJson(res, 502, { error: e.message }, { maxAge: 0 });
@@ -389,6 +357,19 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+const cacheBackend = await initCache();
 server.listen(PORT, HOST, () => {
-  console.log(`drive-escape listening on http://${HOST}:${PORT}`);
+  console.log(`drive-escape listening on http://${HOST}:${PORT} (cache=${cacheBackend})`);
+  if (process.env.WARM_CACHE_ON_START !== 'false') {
+    warmPopularCities()
+      .then((stats) => {
+        console.log(
+          `cache warm: geocode +${stats.geocode} geo +${stats.geo}`
+          + ` (skipped ${stats.geocodeSkipped + stats.geoSkipped}, errors ${stats.errors.length})`,
+        );
+      })
+      .catch((e) => {
+        console.warn('cache warm failed:', e.message);
+      });
+  }
 });

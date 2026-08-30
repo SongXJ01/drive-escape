@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "start": "node server/index.mjs",
-    "deploy:cloud": "powershell -ExecutionPolicy Bypass -File scripts/deploy-cloud.ps1"
+    "warm-cache": "node scripts/warm-cache.mjs",
+    "deploy:cloud": "powershell -ExecutionPolicy Bypass -File scripts/deploy-cloud.ps1",
+    "postinstall": "npm install --prefix server"
   }
 }

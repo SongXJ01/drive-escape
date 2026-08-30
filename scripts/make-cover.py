@@ -29,7 +29,7 @@ img = Image.alpha_composite(img, overlay)
 draw = ImageDraw.Draw(img)
 
 LINE1 = "我 vibe coding 了一个"
-LINE2 = "周末自驾逃离计划"
+LINE2 = "城市周边自驾计划"
 
 # 尝试找系统中文字体
 font_paths = [

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>周末自驾逃离计划</title>
+  <title>城市周边自驾计划</title>
   <meta name="description" content="输入出发城市与周末可用时间，在地图上探索你能开到多远。" />
   <link rel="canonical" href="https://drive-escape.pomodiary.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_CN" />
-  <meta property="og:title" content="周末自驾逃离计划" />
+  <meta property="og:title" content="城市周边自驾计划" />
   <meta property="og:description" content="输入出发城市与周末可用时间，在地图上探索你能开到多远。" />
   <meta property="og:url" content="https://drive-escape.pomodiary.com/" />
   <meta property="og:image" content="https://drive-escape.pomodiary.com/og-image-v2.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="周末自驾逃离计划：沿地图公路探索周末可到达的目的地" />
+  <meta property="og:image:alt" content="城市周边自驾计划：沿地图公路探索周末可到达的目的地" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="周末自驾逃离计划" />
+  <meta name="twitter:title" content="城市周边自驾计划" />
   <meta name="twitter:description" content="输入出发城市与周末可用时间，在地图上探索你能开到多远。" />
   <meta name="twitter:image" content="https://drive-escape.pomodiary.com/og-image-v2.png" />
   <!-- Google tag (gtag.js) -->
@@ -32,7 +32,7 @@
     data-vl-product-id="d4a73285-3bbf-4be7-b13d-a3b3420272ec"
     data-vl-auth-key="vl_web.4dwDY1T5us8olEL_R8QUTKm4BHH7VwSyIY1CuF13Bpk"
   ></script>
-  <script src="lang/zh-CN.js?v=2" id="lang-script"></script>
+  <script src="lang/zh-CN.js?v=3" id="lang-script"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -141,6 +141,54 @@
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a73b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3v3M12 18v3M3 12h3M18 12h3'/%3E%3Cpath d='M12 12l4-2'/%3E%3C/svg%3E") center / contain no-repeat;
       opacity: 0.85;
       flex-shrink: 0;
+    }
+
+    /* 返回首页 */
+    .back-home-btn {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 1001;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px 10px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      box-shadow: var(--shadow);
+      font: 600 13px/1 var(--font-ui);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .back-home-btn svg {
+      flex-shrink: 0;
+      color: var(--sky-600);
+      transition: transform 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .back-home-btn:hover {
+      background: var(--glass-strong);
+      border-color: rgba(74, 168, 224, 0.45);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+      color: var(--sky-700);
+    }
+    .back-home-btn:hover svg {
+      color: var(--sky-500);
+      transform: translateX(-2px);
+    }
+    .back-home-btn:active {
+      transform: translateY(0);
+    }
+    .back-home-btn:focus-visible {
+      outline: 2px solid rgba(43, 143, 212, 0.45);
+      outline-offset: 2px;
+    }
+    body:has(#welcome-screen:not(.hidden):not(.fade-out)) .back-home-btn {
+      display: none;
     }
 
     /* 顶部右侧控件栏 */
@@ -325,7 +373,7 @@
       width: 0%;
       background: linear-gradient(90deg, var(--sky-400), var(--sky-600));
       border-radius: 999px;
-      transition: width 0.28s var(--ease);
+      will-change: width;
     }
 
     .loading-box .spinner {
@@ -538,6 +586,16 @@
     }
 
     @media (max-width: 640px) {
+      .back-home-btn {
+        top: 12px;
+        left: 10px;
+        padding: 8px 10px;
+        border-radius: 12px;
+      }
+      .back-home-btn .back-home-label {
+        display: none;
+      }
+
       .title-overlay {
         top: 8px;
         padding: 7px 14px;
@@ -767,13 +825,6 @@
       height: 28px;
       color: var(--sky-700);
     }
-    .welcome-eyebrow {
-      font: 700 11px/1 var(--font-ui);
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--sky-600);
-      margin-bottom: 14px;
-    }
     .welcome-headline {
       font: 900 26px/1.3 var(--font-display);
       color: var(--ink);
@@ -896,8 +947,9 @@
       transform: translateX(-50%);
       z-index: 2001;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 10px;
       transition: opacity 0.5s;
     }
     .welcome-links a {
@@ -922,6 +974,25 @@
     }
     .welcome-links a svg { opacity: 0.75; transition: opacity 0.25s var(--ease); }
     .welcome-links a:hover svg { opacity: 1; }
+    .welcome-links a.welcome-icp {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      backdrop-filter: none;
+      font: 400 12px/1.4 var(--font-ui);
+      color: var(--ink-mute);
+      letter-spacing: 0.02em;
+      box-shadow: none;
+    }
+    .welcome-links a.welcome-icp:hover {
+      color: var(--ink-soft);
+      background: transparent;
+      transform: none;
+      box-shadow: none;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
 
     @media (max-width: 520px) {
       .welcome-card { padding: 30px 22px 26px; border-radius: 20px; }
@@ -929,6 +1000,8 @@
       .welcome-brand-mark { width: 44px; height: 44px; border-radius: 14px; margin-bottom: 12px; }
       .welcome-brand-mark svg { width: 24px; height: 24px; }
       .welcome-route { bottom: 4%; opacity: 0.35; }
+      .welcome-links { bottom: 14px; gap: 8px; }
+      .welcome-links a.welcome-icp { font-size: 11px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -970,8 +1043,7 @@
         <path d="M12 3v2.5M10.2 4.2l1.8 1.3M13.8 4.2L12 5.5" />
       </svg>
     </div>
-    <div class="welcome-eyebrow" id="welcome-eyebrow">Drive Escape</div>
-    <div class="welcome-headline" id="welcome-headline">周末自驾逃离计划</div>
+    <div class="welcome-headline" id="welcome-headline">城市周边自驾计划</div>
     <div class="welcome-sub" id="welcome-sub">输入出发城市，探索你的驾车逃离范围</div>
     <div class="welcome-search-wrap">
       <input type="text" id="welcome-input" autocomplete="off" spellcheck="false" placeholder="搜索出发城市..." />
@@ -988,15 +1060,23 @@
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       Open Source
     </a>
+    <a class="welcome-icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2026068135号</a>
   </div>
 </div>
 
 <div id="map"></div>
 
+<button type="button" class="back-home-btn" id="back-home-btn" title="返回首页" aria-label="返回首页">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>
+  <span class="back-home-label">返回首页</span>
+</button>
+
 <div class="title-overlay" id="title-overlay-card" role="button" tabindex="0" title="返回首页" aria-label="返回首页">
   <div class="title-text">
-    <div class="en">Weekend Self-Driving Escape Plan</div>
-    <h1>周末自驾逃离计划</h1>
+    <div class="en">City Periphery Self-Driving Plan</div>
+    <h1>城市周边自驾计划</h1>
     <div class="sub" id="title-sub">...</div>
   </div>
 </div>
@@ -1044,6 +1124,11 @@
 // ── i18n ──
 const LANG_FILES = { 'zh-CN': 'lang/zh-CN.js', en: 'lang/en.js' };
 const SUPPORTED_LANGS = new Set(Object.keys(LANG_FILES));
+// 缓存已加载语言包：切回已用过的语言时直接复用，避免动态 script 不重执行导致 LANG 卡住
+const LANG_PACKS = Object.create(null);
+if (window.LANG?.code) LANG_PACKS[window.LANG.code] = window.LANG;
+// 提前声明，供 applyLang 在 loading 模块初始化前安全调用
+let loadingI18n = null;
 
 function normalizeLang(code) {
   return SUPPORTED_LANGS.has(code) ? code : 'zh-CN';
@@ -1059,11 +1144,18 @@ function applyLang() {
   document.documentElement.lang = window.LANG?.code || 'zh-CN';
   document.querySelector('.title-overlay .en').textContent = t('titleEn');
   document.querySelector('.title-overlay h1').textContent = t('title');
+  const backLabel = t('backToHome');
   const titleCard = document.getElementById('title-overlay-card');
   if (titleCard) {
-    const backLabel = t('backToHome');
     titleCard.title = backLabel;
     titleCard.setAttribute('aria-label', backLabel);
+  }
+  const backBtn = document.getElementById('back-home-btn');
+  if (backBtn) {
+    backBtn.title = backLabel;
+    backBtn.setAttribute('aria-label', backLabel);
+    const backLabelEl = backBtn.querySelector('.back-home-label');
+    if (backLabelEl) backLabelEl.textContent = backLabel;
   }
   document.getElementById('city-search').placeholder = t('searchPlaceholder');
   document.querySelector('.legend h3').textContent = t('legend');
@@ -1102,15 +1194,32 @@ function applyLang() {
       wrap.appendChild(btn);
     });
   }
+  // 切换语言时同步刷新当前 loading 文案
+  refreshLoadingLang();
+  // 语言就绪后切换底图（英文默认 OSM；中文用高德，避免国内 OSM 不可达）
+  if (typeof ensureBaseTileLayer === 'function') {
+    ensureBaseTileLayer();
+  }
 }
 
 function loadLang(code) {
+  const normalized = normalizeLang(code);
+  // 切换前先缓存当前包，避免被覆盖后无法切回
+  if (window.LANG?.code) LANG_PACKS[window.LANG.code] = window.LANG;
+  if (LANG_PACKS[normalized]) {
+    window.LANG = LANG_PACKS[normalized];
+    return Promise.resolve();
+  }
   return new Promise((resolve, reject) => {
     const old = document.getElementById('lang-script');
     const s = document.createElement('script');
     s.id = 'lang-script';
-    s.src = LANG_FILES[normalizeLang(code)] + '?v=2';
-    s.onload = () => { resolve(); };
+    // 时间戳避免「同 URL 动态 script 不重执行」导致 LANG 仍为上一语言
+    s.src = LANG_FILES[normalized] + '?v=3&_=' + Date.now();
+    s.onload = () => {
+      if (window.LANG) LANG_PACKS[window.LANG.code || normalized] = window.LANG;
+      resolve();
+    };
     s.onerror = reject;
     old.parentNode.replaceChild(s, old);
   });
@@ -1162,7 +1271,14 @@ function detectLang() {
     const next = normalizeLang(code);
     localStorage.setItem('lang', next);
     syncLangUI(next);
-    loadLang(next).then(applyLang);
+    loadLang(next).then(() => {
+      applyLang();
+      // 语言切换后同步底图（zh-CN→高德 / en→OSM）
+      if (typeof ensureBaseTileLayer === 'function') {
+        ensureBaseTileLayer();
+        if (typeof refreshBaseMap === 'function') refreshBaseMap(null);
+      }
+    });
   }
   switchers.forEach((group) => {
     group.addEventListener('click', (e) => {
@@ -1178,7 +1294,6 @@ function detectLang() {
 window.USE_AMAP = false;
 const _amapConfigReady = (async () => {
   try {
-    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
     const r = await fetch('/api/config');
     const cfg = await r.json();
     window.USE_AMAP = !!cfg.useAmap;
@@ -1186,6 +1301,10 @@ const _amapConfigReady = (async () => {
 })();
 function shouldUseAmap() {
   return window.USE_AMAP && window.LANG?.code === 'zh-CN';
+}
+// 国内 OSM 瓦片常不可达；中文界面用高德底图（瓦片 CDN 无需 Web Key）
+function shouldUseAmapTiles() {
+  return window.LANG?.code === 'zh-CN';
 }
 
 // ── 色阶 ──
@@ -1245,7 +1364,7 @@ const CITY_CENTERS = {
   '那曲': [92.05, 31.48],
 };
 
-// 本地预设：含区划 + 驾车时间，热门城市秒开（跳过 DataV / OSRM）
+// 本地预设：含区划 + 驾车时间；数据可秒取，渲染仍逐级铺图
 const CITY_PRESETS = {
   '杭州': 'data/hangzhou.json',
   '上海': 'data/shanghai.json',
@@ -1341,17 +1460,67 @@ const map = L.map("map", {
 });
 
 // 必须保留引用：renderMap 清图层时不能靠 layer._url 判断（缓存秒开时易误删底图）
-const baseTileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  maxZoom: 18,
-  opacity: 0.3
-}).addTo(map);
+let baseTileLayer = null;
+let baseTileKind = null; // 'amap' | 'osm'
+
+function createBaseTileLayer(kind) {
+  if (kind === 'amap') {
+    // 高德路网瓦片（GCJ-02，与 DataV 区划对齐；国内可达）
+    return L.tileLayer(
+      "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+      {
+        subdomains: "1234",
+        attribution: '&copy; <a href="https://www.amap.com/">高德地图</a>',
+        maxZoom: 18,
+        opacity: 0.35
+      }
+    );
+  }
+  return L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18,
+    opacity: 0.3
+  });
+}
 
 // 大量区划用 Canvas，避免 SVG 撑爆主线程导致底图瓦片不绘制
-const countyRenderer = L.canvas({ padding: 0.5 });
+let countyRenderer = L.canvas({ padding: 0.5 });
+
+function isLeafletRenderer(layer) {
+  return layer instanceof L.Renderer;
+}
+
+function acquireCountyRenderer() {
+  if (countyRenderer && map.hasLayer(countyRenderer)) {
+    map.removeLayer(countyRenderer);
+  }
+  countyRenderer = L.canvas({ padding: 0.5 });
+  return countyRenderer;
+}
+
+function redrawCountyCanvas() {
+  const r = countyRenderer;
+  if (!r || !r._map || typeof r._redraw !== 'function') return;
+  try {
+    r._redrawBounds = null;
+    if (r._redrawRequest) {
+      L.Util.cancelAnimFrame(r._redrawRequest);
+      r._redrawRequest = null;
+    }
+    r._redraw();
+  } catch (e) {}
+}
 
 function ensureBaseTileLayer() {
-  if (!map.hasLayer(baseTileLayer)) {
+  const kind = shouldUseAmapTiles() ? 'amap' : 'osm';
+  if (!baseTileLayer || baseTileKind !== kind) {
+    if (baseTileLayer && map.hasLayer(baseTileLayer)) {
+      map.removeLayer(baseTileLayer);
+    }
+    baseTileLayer = createBaseTileLayer(kind);
+    baseTileKind = kind;
+    baseTileLayer.addTo(map);
+  } else if (!map.hasLayer(baseTileLayer)) {
     baseTileLayer.addTo(map);
   }
   if (baseTileLayer.bringToBack) baseTileLayer.bringToBack();
@@ -1363,8 +1532,11 @@ function refreshBaseMap(fitBoundsTarget) {
   if (fitBoundsTarget && fitBoundsTarget.isValid()) {
     map.fitBounds(fitBoundsTarget, { padding: [30, 30] });
   }
-  baseTileLayer.redraw();
+  if (baseTileLayer) baseTileLayer.redraw();
+  redrawCountyCanvas();
 }
+
+ensureBaseTileLayer();
 
 // ── 全局状态 ──
 let currentOrigin = [120.15, 30.26]; // [lng, lat]
@@ -1482,30 +1654,96 @@ const loadingMeta = document.getElementById("loading-meta");
 const loadingBar = document.getElementById("loading-bar");
 const loadingBarFill = document.getElementById("loading-bar-fill");
 
-function showLoading(msg, progress = null, meta = null) {
-  if (welcomeVisible) return; // 欢迎屏显示时不显示 loading
-  loadingText.textContent = msg;
-  if (meta) {
-    loadingMeta.textContent = meta;
+let _loadProgShown = 0;
+let _loadProgTarget = 0;
+let _loadProgRaf = 0;
+
+function paintLoadingBar() {
+  loadingBarFill.style.width = Math.max(0, Math.min(100, Math.round(_loadProgShown * 100))) + "%";
+}
+
+function tickLoadingProgress() {
+  _loadProgRaf = 0;
+  const gap = _loadProgTarget - _loadProgShown;
+  if (gap <= 0.0015) {
+    _loadProgShown = _loadProgTarget;
+    paintLoadingBar();
+    return;
+  }
+  // 指数趋近：大跨度也不会瞬间跳满，小步长保证末段仍流畅
+  _loadProgShown += Math.max(0.0025, gap * 0.14);
+  paintLoadingBar();
+  _loadProgRaf = requestAnimationFrame(tickLoadingProgress);
+}
+
+function setLoadingProgressTarget(progress) {
+  if (typeof progress !== "number" || progress < 0) return;
+  _loadProgTarget = Math.max(_loadProgTarget, Math.min(1, progress));
+  if (!_loadProgRaf) _loadProgRaf = requestAnimationFrame(tickLoadingProgress);
+}
+
+function resetLoadingProgress() {
+  if (_loadProgRaf) {
+    cancelAnimationFrame(_loadProgRaf);
+    _loadProgRaf = 0;
+  }
+  _loadProgShown = 0;
+  _loadProgTarget = 0;
+}
+
+function drainLoadingProgress(timeoutMs = 420) {
+  return new Promise(resolve => {
+    const deadline = performance.now() + timeoutMs;
+    function step() {
+      if (_loadProgShown >= _loadProgTarget - 0.004 || performance.now() >= deadline) {
+        _loadProgShown = _loadProgTarget;
+        paintLoadingBar();
+        resolve();
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+    step();
+  });
+}
+
+function showLoading(key, progress = null, vars = null, metaKey = null, metaVars = null) {
+  loadingI18n = { key, progress, vars, metaKey, metaVars };
+  if (typeof welcomeVisible !== 'undefined' && welcomeVisible) return; // 欢迎屏显示时不显示 loading
+  loadingText.textContent = t(key, vars || undefined);
+  if (metaKey) {
+    loadingMeta.textContent = t(metaKey, metaVars || undefined);
     loadingMeta.classList.add("visible");
   } else {
     loadingMeta.textContent = "";
     loadingMeta.classList.remove("visible");
   }
   if (typeof progress === "number" && progress >= 0) {
-    const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
-    loadingBarFill.style.width = pct + "%";
+    setLoadingProgressTarget(progress);
     loadingBar.classList.add("visible");
   } else {
     loadingBar.classList.remove("visible");
-    loadingBarFill.style.width = "0%";
+    resetLoadingProgress();
+    paintLoadingBar();
   }
   loadingEl.classList.add("active");
 }
+
+function refreshLoadingLang() {
+  // loadingI18n 在 i18n 段提前声明；loading 节点可能尚未绑定到局部常量
+  if (!loadingI18n) return;
+  const el = document.getElementById('loading');
+  if (!el?.classList.contains('active')) return;
+  const { key, progress, vars, metaKey, metaVars } = loadingI18n;
+  showLoading(key, progress, vars, metaKey, metaVars);
+}
+
 function hideLoading() {
+  loadingI18n = null;
   loadingEl.classList.remove("active");
   loadingBar.classList.remove("visible");
-  loadingBarFill.style.width = "0%";
+  resetLoadingProgress();
+  paintLoadingBar();
   loadingMeta.textContent = "";
   loadingMeta.classList.remove("visible");
 }
@@ -1787,7 +2025,7 @@ async function searchCity(query) {
         const cc = el.dataset.cc;
         searchInput.value = name;
         searchResults.style.display = "none";
-        showLoading(t('loading'));
+        showLoading('loading');
         switchCity(name, lng, lat, cc);
       });
     });
@@ -1811,9 +2049,26 @@ function geoURL(code) {
   return `/api/geo?code=${code}`;
 }
 
-// 内存缓存：切换邻近城市时复用已拉过的省/市 GeoJSON
-const geoCache = new Map();
+// 内存缓存：LRU，切换邻近城市时复用 GeoJSON，避免无限膨胀
+const GEO_CACHE_MAX = 64;
+const geoCache = new Map(); // Map 保序：get 时挪到末尾 = 最近使用
 let _geoHttpCachePromise = null;
+
+function geoCacheGet(key) {
+  if (!geoCache.has(key)) return undefined;
+  const value = geoCache.get(key);
+  geoCache.delete(key);
+  geoCache.set(key, value);
+  return value;
+}
+
+function geoCacheSet(key, value) {
+  if (geoCache.has(key)) geoCache.delete(key);
+  geoCache.set(key, value);
+  while (geoCache.size > GEO_CACHE_MAX) {
+    geoCache.delete(geoCache.keys().next().value);
+  }
+}
 
 function getGeoHttpCache() {
   if (!('caches' in window)) return Promise.resolve(null);
@@ -1823,7 +2078,175 @@ function getGeoHttpCache() {
   return _geoHttpCachePromise;
 }
 
+// ── 驾车时间 localStorage：带索引 LRU + 单 key 条目上限，防止配额打满 ──
+const DRIVE_LS_PREFIX = 'drive_';
+const DRIVE_LS_INDEX = 'drive_idx_v1';
+const DRIVE_LS_MAX_KEYS = 20;
+const DRIVE_LS_MAX_ENTRIES = 350;
+
+function makeDriveCacheKey(lng, lat) {
+  return `${DRIVE_LS_PREFIX}${Number(lng).toFixed(2)}_${Number(lat).toFixed(2)}`;
+}
+
+function listDriveCacheKeys() {
+  const keys = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(DRIVE_LS_PREFIX) && k !== DRIVE_LS_INDEX) keys.push(k);
+    }
+  } catch (e) {}
+  return keys;
+}
+
+function readDriveIndex() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRIVE_LS_INDEX) || 'null');
+    if (raw && Array.isArray(raw.order)) return raw;
+  } catch (e) {}
+  return { order: listDriveCacheKeys() };
+}
+
+function writeDriveIndex(order) {
+  try {
+    localStorage.setItem(DRIVE_LS_INDEX, JSON.stringify({ order }));
+  } catch (e) {}
+}
+
+function touchDriveCacheKey(key) {
+  const order = [key, ...readDriveIndex().order.filter(k => k !== key)];
+  while (order.length > DRIVE_LS_MAX_KEYS) {
+    const drop = order.pop();
+    if (drop) {
+      try { localStorage.removeItem(drop); } catch (e) {}
+    }
+  }
+  const keep = new Set(order);
+  for (const k of listDriveCacheKeys()) {
+    if (!keep.has(k)) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+  }
+  writeDriveIndex(order);
+}
+
+function pruneDriveEntries(entries, maxEntries = DRIVE_LS_MAX_ENTRIES) {
+  const list = Object.entries(entries || {});
+  if (list.length <= maxEntries) return Object.fromEntries(list);
+  // 优先保留更短耗时（更可能落在可视圈内）
+  list.sort((a, b) => (a[1]?.time ?? 99) - (b[1]?.time ?? 99));
+  return Object.fromEntries(list.slice(0, maxEntries));
+}
+
+function loadDriveCache(lng, lat) {
+  const key = makeDriveCacheKey(lng, lat);
+  let data = null;
+  try {
+    data = JSON.parse(localStorage.getItem(key) || 'null');
+  } catch (e) {
+    data = null;
+  }
+  if (data && typeof data === 'object') touchDriveCacheKey(key);
+  return data;
+}
+
+function saveDriveCache(lng, lat, partialEntries, { merge = true } = {}) {
+  const key = makeDriveCacheKey(lng, lat);
+  let next = { ...(partialEntries || {}) };
+  if (merge) {
+    try {
+      const prev = JSON.parse(localStorage.getItem(key) || '{}');
+      if (prev && typeof prev === 'object') next = { ...prev, ...next };
+    } catch (e) {}
+  }
+  next = pruneDriveEntries(next);
+  const write = () => {
+    localStorage.setItem(key, JSON.stringify(next));
+    touchDriveCacheKey(key);
+  };
+  try {
+    write();
+  } catch (e) {
+    // 配额不足：丢掉一半最旧 key 后重试
+    const idx = readDriveIndex();
+    const dropCount = Math.max(2, Math.ceil(idx.order.length / 2));
+    for (let i = 0; i < dropCount; i++) {
+      const drop = idx.order.pop();
+      if (drop) {
+        try { localStorage.removeItem(drop); } catch (err) {}
+      }
+    }
+    writeDriveIndex(idx.order);
+    try { write(); } catch (err) {}
+  }
+}
+
+let _assetHttpCachePromise = null;
+function getAssetHttpCache() {
+  if (!('caches' in window)) return Promise.resolve(null);
+  if (!_assetHttpCachePromise) {
+    _assetHttpCachePromise = caches.open('drive-escape-preset-v1').catch(() => null);
+  }
+  return _assetHttpCachePromise;
+}
+
+function parseJSONText(text, onProgress = null) {
+  if (onProgress) onProgress(0.93);
+  const json = JSON.parse(text);
+  if (onProgress) onProgress(1);
+  return json;
+}
+
+async function readResponseTextWithProgress(response, onProgress, rangeStart = 0.08, rangeEnd = 0.9) {
+  const len = Number(response.headers.get('Content-Length')) || 0;
+  if (!response.body) {
+    const text = await response.text();
+    if (onProgress) onProgress(rangeEnd);
+    return text;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    if (onProgress) {
+      if (len > 0) {
+        onProgress(rangeStart + (rangeEnd - rangeStart) * (received / len));
+      } else if (received > 0) {
+        // 无 Content-Length 时按已收字节对数增长，避免长时间停在起点
+        const pseudo = rangeStart + (rangeEnd - rangeStart) * (1 - 1 / (1 + received / 65536));
+        onProgress(pseudo);
+      }
+    }
+  }
+  const merged = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.length;
+  }
+  if (onProgress) onProgress(rangeEnd);
+  return new TextDecoder().decode(merged);
+}
+
 async function fetchJSON(url, timeoutMs = 8000, signal, onProgress = null) {
+  const httpCache = await getAssetHttpCache();
+  if (httpCache) {
+    try {
+      const hit = await httpCache.match(url);
+      if (hit) {
+        if (onProgress) onProgress(0.06);
+        const text = await hit.text();
+        if (onProgress) onProgress(0.72);
+        await yieldToMain();
+        return parseJSONText(text, onProgress);
+      }
+    } catch (e) {}
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
@@ -1832,34 +2255,19 @@ async function fetchJSON(url, timeoutMs = 8000, signal, onProgress = null) {
     signal.addEventListener('abort', onAbort, { once: true });
   }
   try {
+    if (onProgress) onProgress(0.04);
     const r = await fetch(url, { signal: controller.signal });
     if (!r.ok) throw new Error(url);
-
-    const total = Number(r.headers.get('content-length')) || 0;
-    if (onProgress && r.body && total > 0) {
-      const reader = r.body.getReader();
-      const chunks = [];
-      let received = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        received += value.byteLength;
-        onProgress(Math.min(0.95, received / total));
-      }
-      clearTimeout(timer);
-      const merged = new Uint8Array(received);
-      let offset = 0;
-      for (const chunk of chunks) {
-        merged.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      onProgress(0.98);
-      return JSON.parse(new TextDecoder().decode(merged));
-    }
-
     clearTimeout(timer);
-    return r.json();
+    const text = await readResponseTextWithProgress(r, onProgress, 0.08, 0.88);
+    await yieldToMain();
+    const json = parseJSONText(text, onProgress);
+    if (httpCache) {
+      httpCache.put(url, new Response(text, {
+        headers: { 'Content-Type': 'application/json' }
+      })).catch(() => {});
+    }
+    return json;
   } catch (e) {
     clearTimeout(timer);
     throw e;
@@ -1900,7 +2308,8 @@ function filterFeaturesForDisplay(features, driveMap, originLng, originLat) {
 async function fetchGeoJSON(code, signal) {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   const key = String(code);
-  if (geoCache.has(key)) return geoCache.get(key);
+  const cached = geoCacheGet(key);
+  if (cached) return cached;
 
   const url = geoURL(code);
   const httpCache = await getGeoHttpCache();
@@ -1910,7 +2319,7 @@ async function fetchGeoJSON(code, signal) {
       const hit = await httpCache.match(cachedReq);
       if (hit) {
         const json = await hit.json();
-        geoCache.set(key, json);
+        geoCacheSet(key, json);
         return json;
       }
     } catch (e) {}
@@ -1931,7 +2340,7 @@ async function fetchGeoJSON(code, signal) {
       try { await httpCache.put(url, r.clone()); } catch (e) {}
     }
     const json = await r.json();
-    geoCache.set(key, json);
+    geoCacheSet(key, json);
     return json;
   } catch (e) {
     clearTimeout(timer);
@@ -2056,16 +2465,41 @@ async function loadProvinceCounties(provAdcode, {
       cityNameByCode[String(provAdcode)] = PROVINCE_BY_CODE[String(provAdcode)] || provOutline.properties.name;
     }
 
-    // 直辖市：省级 _full 返回的子级就是区，直接用
+    // 直辖市：省级 _full 返回的子级就是区；优先路径下按距离分批出图
     if (DIRECT_MUNICIPALITIES.has(provAdcode)) {
-      if (onPlan) onPlan({ fetchCities: 1, skipCities: 0 });
-      const result = { adcode: provAdcode, counties: cities, outline: provOutline };
-      if (onCity) onCity(result, provOutline);
-      if (onCityDone) onCityDone();
-      return {
-        provAdcode, provOutline,
-        cityResults: [result]
-      };
+      const oLng = originLng ?? currentOrigin[0];
+      const oLat = originLat ?? currentOrigin[1];
+      const sortedDistricts = cities.slice().sort((a, b) => {
+        const ca = cityFeatureCenter(a);
+        const cb = cityFeatureCenter(b);
+        const da = ca ? haversine(oLng, oLat, ca[0], ca[1]) : 1e9;
+        const db = cb ? haversine(oLng, oLat, cb[0], cb[1]) : 1e9;
+        return da - db;
+      });
+      const SUB = 8;
+      const chunks = [];
+      if (priorityFirst && sortedDistricts.length > SUB) {
+        for (let i = 0; i < sortedDistricts.length; i += SUB) {
+          chunks.push(sortedDistricts.slice(i, i + SUB));
+        }
+      } else {
+        chunks.push(sortedDistricts);
+      }
+      if (onPlan) onPlan({ fetchCities: chunks.length, skipCities: 0 });
+      const cityResults = [];
+      for (let i = 0; i < chunks.length; i++) {
+        if (signal?.aborted) break;
+        const result = {
+          adcode: i === 0 ? provAdcode : Number(`${provAdcode}${i}`),
+          counties: chunks[i],
+          outline: i === 0 ? provOutline : null
+        };
+        if (onCity) onCity(result, provOutline);
+        if (onCityDone) onCityDone();
+        cityResults.push(result);
+        if (priorityFirst && i < chunks.length - 1) await yieldToMain();
+      }
+      return { provAdcode, provOutline, cityResults };
     }
 
     // 按距出发点远近优先加载邻近市（首屏更快）
@@ -2121,14 +2555,26 @@ async function loadProvinceCounties(provAdcode, {
     };
 
     let cityResults = [];
-    if (priorityFirst && nearby.length > CITY_PRIORITY_COUNT) {
-      // 最近若干市先出图，再补全其余
-      const priority = nearby.slice(0, CITY_PRIORITY_COUNT);
-      const rest = nearby.slice(CITY_PRIORITY_COUNT);
-      cityResults = (await parallelLimit(priority.map(fetchOneCity), 5)).filter(Boolean);
+    if (priorityFirst && nearby.length > 0) {
+      // 即使 GeoJSON 全命中缓存，也逐级出图：首市 → 近 N 市 → 其余
+      const first = nearby[0];
+      const firstResult = await fetchOneCity(first)();
+      if (firstResult) cityResults.push(firstResult);
+      await yieldToMain();
       if (signal?.aborted) return { provAdcode, provOutline, cityResults };
-      const restResults = (await parallelLimit(rest.map(fetchOneCity), 6)).filter(Boolean);
-      cityResults = cityResults.concat(restResults);
+
+      const priority = nearby.slice(1, CITY_PRIORITY_COUNT);
+      const rest = nearby.slice(CITY_PRIORITY_COUNT);
+      if (priority.length) {
+        const more = (await parallelLimit(priority.map(fetchOneCity), 3)).filter(Boolean);
+        cityResults = cityResults.concat(more);
+        await yieldToMain();
+      }
+      if (signal?.aborted) return { provAdcode, provOutline, cityResults };
+      if (rest.length) {
+        const restResults = (await parallelLimit(rest.map(fetchOneCity), 6)).filter(Boolean);
+        cityResults = cityResults.concat(restResults);
+      }
     } else {
       cityResults = (await parallelLimit(nearby.map(fetchOneCity), 6)).filter(Boolean);
     }
@@ -2153,36 +2599,79 @@ async function loadProvinceCities(provAdcode, signal) {
   }
 }
 
-async function loadWenzhouFeatures() {
+const PRESET_CACHE_MAX = 6;
+const presetCache = new Map(); // normalizeCityName → preset payload
+
+function presetCacheGet(key) {
+  if (!presetCache.has(key)) return undefined;
+  const value = presetCache.get(key);
+  presetCache.delete(key);
+  presetCache.set(key, value);
+  return value;
+}
+
+function presetCacheSet(key, value) {
+  if (presetCache.has(key)) presetCache.delete(key);
+  presetCache.set(key, value);
+  while (presetCache.size > PRESET_CACHE_MAX) {
+    presetCache.delete(presetCache.keys().next().value);
+  }
+}
+
+async function loadWenzhouFeatures(onProgress = null) {
   if (!_wenzhouFeaturesPromise) {
-    _wenzhouFeaturesPromise = fetchJSON(WENZHOU_FEATURES_URL, 20000).catch(e => {
+    _wenzhouFeaturesPromise = fetchJSON(WENZHOU_FEATURES_URL, 20000, null, onProgress).catch(e => {
       _wenzhouFeaturesPromise = null;
       throw e;
     });
+  } else if (onProgress) {
+    _wenzhouFeaturesPromise.then(() => onProgress(1)).catch(() => {});
   }
   return _wenzhouFeaturesPromise;
 }
 
-async function loadWenzhouDistricts() {
+async function loadWenzhouDistricts(onProgress = null) {
   if (!_wenzhouDistrictsPromise) {
-    _wenzhouDistrictsPromise = fetchJSON(WENZHOU_DISTRICTS_URL, 20000).catch(e => {
+    _wenzhouDistrictsPromise = fetchJSON(WENZHOU_DISTRICTS_URL, 20000, null, onProgress).catch(e => {
       _wenzhouDistrictsPromise = null;
       throw e;
     });
+  } else if (onProgress) {
+    _wenzhouDistrictsPromise.then(() => onProgress(1)).catch(() => {});
   }
   return _wenzhouDistrictsPromise;
 }
 
-async function tryLoadPreset(name, onProgress = null) {
+async function tryLoadPreset(name, onProgress = null, signal = null) {
   const key = normalizeCityName(name);
+  const hit = presetCacheGet(key);
+  if (hit) {
+    if (onProgress) {
+      onProgress(0.82);
+      await yieldToMain();
+      onProgress(1);
+    }
+    return hit;
+  }
 
   // 温州下属县市区：共享区划 + 各区独立驾车时间
   if (WENZHOU_DISTRICT_KEYS.has(key)) {
     try {
-      const [base, bundle] = await Promise.all([loadWenzhouFeatures(), loadWenzhouDistricts()]);
+      let pFeatures = 0;
+      let pDistricts = 0;
+      const reportWenzhou = () => {
+        if (onProgress) onProgress((pFeatures + pDistricts) / 2);
+      };
+      const [base, bundle] = await Promise.all([
+        loadWenzhouFeatures(onProgress ? (p) => { pFeatures = p; reportWenzhou(); } : null),
+        loadWenzhouDistricts(onProgress ? (p) => { pDistricts = p; reportWenzhou(); } : null)
+      ]);
       const dist = bundle?.districts?.[key];
       if (base?.features?.length && dist?.driveData) {
-        return { features: base.features, driveData: dist.driveData };
+        const data = { features: base.features, driveData: dist.driveData };
+        presetCacheSet(key, data);
+        if (onProgress) onProgress(1);
+        return data;
       }
     } catch (e) {}
   }
@@ -2191,8 +2680,9 @@ async function tryLoadPreset(name, onProgress = null) {
   if (!path) return null;
   try {
     // 大型预设可达数 MB，放宽超时并回报下载进度，避免“卡住”
-    const data = await fetchJSON(path, 90000, null, onProgress);
+    const data = await fetchJSON(path, 90000, signal, onProgress);
     if (data?.features?.length && data?.driveData && typeof data.driveData === 'object') {
+      presetCacheSet(key, data);
       return data;
     }
   } catch (e) {
@@ -2201,51 +2691,51 @@ async function tryLoadPreset(name, onProgress = null) {
   return null;
 }
 
-function applyPresetData(preset, lng, lat) {
+/** 只处理可视区县：拷贝驾车数据、补省市、按距出发点排序 */
+function preparePresetDriveData(preset, lng, lat) {
   driveDataMap = { ...preset.driveData };
   cityNameByCode = {};
   activeLayers._provOutlines = [];
   allGrayFeatures = [];
   allCityOutlines = [];
   allGrayCityOutlines = [];
+  allCountyFeatures = [];
 
-  // 先补全省市信息，再裁剪到可视范围（南京等预设含大量远距区县）
-  for (const [code, d] of Object.entries(driveDataMap)) {
-    if (!d) continue;
-    const { province, city } = resolveRegion({ properties: { adcode: code } }, d);
+  const visible = [];
+  for (const f of preset.features || []) {
+    const code = String(f?.properties?.adcode || '');
+    const center = f?.properties?.centroid || f?.properties?.center;
+    if (!code || !center || center.length !== 2) continue;
+
+    let d = driveDataMap[code];
+    if (!d) {
+      const est = estimateDriveTime(center[0], center[1]);
+      d = driveDataMap[code] = {
+        name: f?.properties?.name || '',
+        time: est.time,
+        dist: est.dist,
+        estimated: true
+      };
+    }
+    if (!isRefineCandidate(lng, lat, center, d)) continue;
+
+    const { province, city } = resolveRegion(f, d);
     if (province) d.province = province;
     if (city) d.city = city;
+    visible.push(f);
   }
 
-  const rawFeatures = preset.features || [];
-  for (const f of rawFeatures) {
-    const code = String(f?.properties?.adcode || '');
-    if (!code) continue;
-    if (!driveDataMap[code]) {
-      const center = f?.properties?.centroid || f?.properties?.center;
-      if (center) {
-        const est = estimateDriveTime(center[0], center[1]);
-        const { province, city } = resolveRegion(f, {});
-        driveDataMap[code] = {
-          name: f?.properties?.name || '',
-          time: est.time,
-          dist: est.dist,
-          estimated: true,
-          province,
-          city
-        };
-      }
-    } else {
-      const { province, city } = resolveRegion(f, driveDataMap[code]);
-      if (province) driveDataMap[code].province = province;
-      if (city) driveDataMap[code].city = city;
-    }
-  }
+  visible.sort((a, b) => {
+    const ca = a?.properties?.centroid || a?.properties?.center;
+    const cb = b?.properties?.centroid || b?.properties?.center;
+    const da = ca ? haversine(lng, lat, ca[0], ca[1]) : 1e9;
+    const db = cb ? haversine(lng, lat, cb[0], cb[1]) : 1e9;
+    return da - db;
+  });
+  return visible;
+}
 
-  allCountyFeatures = filterFeaturesForDisplay(rawFeatures, driveDataMap, lng, lat);
-
-  // 同步到 localStorage（仅可视范围，避免写入过大）
-  const cacheKey = `drive_${lng.toFixed(2)}_${lat.toFixed(2)}`;
+function persistVisibleDriveCache(lng, lat) {
   try {
     const driveCache = {};
     for (const f of allCountyFeatures) {
@@ -2255,10 +2745,63 @@ function applyPresetData(preset, lng, lat) {
         driveCache[code] = { name: d.name, time: d.time, dist: d.dist };
       }
     }
-    if (Object.keys(driveCache).length) {
-      localStorage.setItem(cacheKey, JSON.stringify(driveCache));
-    }
+    if (Object.keys(driveCache).length) saveDriveCache(lng, lat, driveCache, { merge: true });
   } catch (e) {}
+}
+
+/**
+ * 预设逐级铺图：近处先出图并立刻可交互，远处 1～2 次补全。
+ * 进度条在下载完成后继续推进到 100%，避免从 ~90% 回退到 55%。
+ */
+async function applyPresetProgressive(preset, lng, lat, signal) {
+  const reportPresetStage = (count, progress) => {
+    showLoading('loadingPreset', progress, null, 'loadingMeta', {
+      counties: String(count),
+      pct: String(Math.round(progress * 100))
+    });
+  };
+
+  try {
+    const visible = preparePresetDriveData(preset, lng, lat);
+    if (!visible.length) return;
+
+    const FIRST = Math.min(18, visible.length);
+    const MID = Math.min(visible.length, Math.max(FIRST, 72));
+    const total = visible.length;
+
+    allCountyFeatures = visible.slice(0, FIRST);
+    reportPresetStage(FIRST, 0.93);
+    await yieldToMain();
+    await drainLoadingProgress(280);
+    if (signal?.aborted) return;
+
+    renderMap(false);
+    if (signal?.aborted) return;
+    await yieldToMain();
+    if (signal?.aborted) return;
+
+    if (MID > FIRST) {
+      allCountyFeatures = visible.slice(0, MID);
+      reportPresetStage(MID, 0.97);
+      await yieldToMain();
+      renderMap(true);
+      if (signal?.aborted) return;
+      await yieldToMain();
+    }
+
+    if (visible.length > MID) {
+      allCountyFeatures = visible;
+      reportPresetStage(total, 0.99);
+      await yieldToMain();
+      renderMap(true);
+    }
+
+    persistVisibleDriveCache(lng, lat);
+    reportPresetStage(total, 1);
+    await drainLoadingProgress(360);
+  } finally {
+    hideLoading();
+  }
 }
 
 // ── OSRM 批量驾车时间 ──
@@ -2391,10 +2934,16 @@ async function refineDriveTimes(lng, lat, signal, {
   }
 
   if (persistKey && Object.keys(driveCache).length) {
-    try {
-      const prev = JSON.parse(localStorage.getItem(persistKey) || '{}');
-      localStorage.setItem(persistKey, JSON.stringify({ ...prev, ...driveCache }));
-    } catch (e) {}
+    // persistKey 现为 drive_xx_yy；解析坐标走统一 LRU 写入
+    const m = String(persistKey).match(/^drive_(-?\d+\.\d+)_(-?\d+\.\d+)$/);
+    if (m) {
+      saveDriveCache(Number(m[1]), Number(m[2]), driveCache, { merge: true });
+    } else {
+      try {
+        const prev = JSON.parse(localStorage.getItem(persistKey) || '{}');
+        localStorage.setItem(persistKey, JSON.stringify(pruneDriveEntries({ ...prev, ...driveCache })));
+      } catch (e) {}
+    }
   }
   return driveCache;
 }
@@ -2408,7 +2957,9 @@ function renderMap(skipFitBounds = false) {
   }
   const stray = [];
   map.eachLayer(layer => {
-    if (layer !== baseTileLayer && layer !== labelLayer) stray.push(layer);
+    // Canvas/SVG renderer 也是 Layer；清掉会取消未完成的 _redraw，色块要缩放下才出现
+    if (layer === baseTileLayer || layer === labelLayer || isLeafletRenderer(layer)) return;
+    stray.push(layer);
   });
   stray.forEach(layer => map.removeLayer(layer));
   activeLayers = [];
@@ -2478,7 +3029,7 @@ function renderMap(skipFitBounds = false) {
 
   // 县区填充层（Canvas：缓存大数据量时 SVG 会导致底图不刷新）
   const countyLayer = L.geoJSON({ type: "FeatureCollection", features: visibleFeatures }, {
-    renderer: countyRenderer,
+    renderer: acquireCountyRenderer(),
     style: styleCounty,
     onEachFeature(feature, layer) {
       layer.on("mouseover", () => {
@@ -2499,8 +3050,10 @@ function renderMap(skipFitBounds = false) {
     }
   }).addTo(map);
   activeLayers.push(countyLayer);
+  redrawCountyCanvas();
 
-  // 点击地图关闭面板
+  // 点击地图关闭面板（每次 render 先解绑，避免 handler 叠乘）
+  map.off("click");
   map.on("click", () => {
     infoPanel.style.display = "none";
     countyLayer.resetStyle();
@@ -2550,8 +3103,11 @@ function renderMap(skipFitBounds = false) {
     updateLabels();
   };
   // OSRM 增量刷新不必延迟；首屏/缓存秒开需要等布局与欢迎屏后再拉瓦片
+  // 增量刷新也要重绘 Canvas：视野不变时 Leaflet 不会走 zoom，色块会只剩标注
   if (skipFitBounds) {
     ensureBaseTileLayer();
+    map.invalidateSize({ animate: false });
+    redrawCountyCanvas();
     updateLabels();
   } else {
     requestAnimationFrame(() => requestAnimationFrame(runViewRefresh));
@@ -2617,29 +3173,34 @@ async function switchCity(name, lng, lat, countryCode) {
   document.title = t('pageTitle', { city: name });
   updateURL(name);
 
-  // 4. loading
-  showLoading(t('loadingPreset') || t('loading'), 0.02);
+  // 4. loading（预设 JSON 与 city-names 并行，避免串行空等）
+  const presetKey = normalizeCityName(name);
+  const hasLocalPreset = !!(CITY_PRESETS[presetKey] || WENZHOU_DISTRICT_KEYS.has(presetKey));
+  showLoading(hasLocalPreset ? 'loadingPreset' : 'loading', 0.02);
 
-  // 4.5 热门城市本地预设：秒开，跳过 DataV + OSRM
-  await cityNamesReady;
-  const preset = await tryLoadPreset(name, (p) => {
-    showLoading(t('loadingPreset'), Math.max(0.05, p * 0.9), t('loadingMeta', {
+  const presetPromise = tryLoadPreset(name, hasLocalPreset ? (p) => {
+    // 下载占 2%～90%，留 10% 给铺图阶段
+    const mapped = 0.02 + p * 0.88;
+    showLoading('loadingPreset', mapped, null, 'loadingMeta', {
       counties: '…',
-      pct: String(Math.round(p * 90))
-    }));
-  });
+      pct: String(Math.round(mapped * 100))
+    });
+  } : null, signal);
+  await cityNamesReady;
+  let preset = null;
+  try {
+    preset = await presetPromise;
+  } catch (e) {
+    if (e.name !== 'AbortError') console.warn('preset load failed', presetKey, e);
+  }
+  if (signal.aborted) return;
   if (preset) {
-    showLoading(t('loadingPreset'), 0.95);
-    await yieldToMain();
-    applyPresetData(preset, lng, lat);
-    await yieldToMain();
-    renderMap();
-    hideLoading();
-    updateURL(name);
+    await applyPresetProgressive(preset, lng, lat, signal);
+    if (!signal.aborted) updateURL(name);
     return;
   }
 
-  showLoading(t('loading'), 0.04);
+  showLoading('loading', 0.04);
 
   // 5. 判断是否在中国范围内
   const isChina = countryCode === 'cn' || (!countryCode && lat > 17 && lat < 55 && lng > 73 && lng < 136);
@@ -2680,16 +3241,20 @@ async function switchCity(name, lng, lat, countryCode) {
       const pct = Math.round(ratio * 100);
       const msgKey = expanding ? 'loadingExpand' : (citiesTotal ? 'loadingProgress' : 'loadingNear');
       showLoading(
-        t(msgKey, { done: String(citiesDone), total: String(total) }),
+        msgKey,
         Math.max(0.04, ratio),
-        t('loadingMeta', { counties: String(allCountyFeatures.length), pct: String(pct) })
+        { done: String(citiesDone), total: String(total) },
+        'loadingMeta',
+        { counties: String(allCountyFeatures.length), pct: String(pct) }
       );
     };
 
     const paintMap = (force = false) => {
       if (signal.aborted || !allCountyFeatures.length) return;
       const now = performance.now();
-      if (!force && hasPainted && now - lastPaintAt < 450) return;
+      // 首几帧允许更密刷新；之后节流，避免缓存命中时连刷卡顿
+      const minGap = !hasPainted ? 0 : (allCountyFeatures.length < 40 ? 220 : 420);
+      if (!force && hasPainted && now - lastPaintAt < minGap) return;
       lastPaintAt = now;
       activeLayers._provOutlines = provinceOutlines;
       renderMap(hasPainted);
@@ -2770,8 +3335,9 @@ async function switchCity(name, lng, lat, countryCode) {
               if (e.name === 'AbortError') throw e;
             }
             if (signal.aborted) return;
+            await yieldToMain();
             paintMap(true);
-          }), 3);
+          }), 2);
         } catch (e) {
           if (e.name === 'AbortError') return;
         }
@@ -2781,7 +3347,7 @@ async function switchCity(name, lng, lat, countryCode) {
     paintMap(true);
   } else {
     // 海外：用 Overpass API 获取行政边界
-    showLoading(t('loadingOverseas'), 0);
+    showLoading('loadingOverseas', 0);
 
     // 根据国家选择合适的行政级别
     const isJapan = countryCode === 'jp';
@@ -2818,8 +3384,9 @@ async function switchCity(name, lng, lat, countryCode) {
       // fallback 查询只在前面数据太少时才执行
       if (q.fallback && allCountyFeatures.length >= 10) continue;
       showLoading(
-        t('loadingOverseasProgress', { done: String(qi), total: String(queries.length) }),
-        qi / queries.length
+        'loadingOverseasProgress',
+        qi / queries.length,
+        { done: String(qi), total: String(queries.length) }
       );
       const query = `[out:json][timeout:90];
         relation["boundary"="administrative"]["admin_level"~"^(${q.levels})$"]
@@ -2919,8 +3486,9 @@ async function switchCity(name, lng, lat, countryCode) {
           overseasPainted = true;
         }
         showLoading(
-          t('loadingOverseasProgress', { done: String(qi + 1), total: String(queries.length) }),
-          (qi + 1) / queries.length
+          'loadingOverseasProgress',
+          (qi + 1) / queries.length,
+          { done: String(qi + 1), total: String(queries.length) }
         );
       } catch (e) {
         if (e.name === 'AbortError') return;
@@ -2934,9 +3502,8 @@ async function switchCity(name, lng, lat, countryCode) {
   activeLayers._provOutlines = provinceOutlines;
 
   // 8. 合并本地驾车缓存，并对仍为估算的区县继续精确化
-  const cacheKey = `drive_${lng.toFixed(2)}_${lat.toFixed(2)}`;
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch(e) {}
+  const cacheKey = makeDriveCacheKey(lng, lat);
+  const cached = loadDriveCache(lng, lat);
 
   if (cached && typeof cached === 'object' && Object.keys(cached).length > 0) {
     for (const [code, data] of Object.entries(cached)) {
@@ -2951,14 +3518,15 @@ async function switchCity(name, lng, lat, countryCode) {
 
   const needsRefine = Object.values(driveDataMap).some(d => d && d.estimated !== false);
   if (needsRefine && !signal.aborted) {
-    showLoading(t('loadingDriveBackground', { done: '0', total: '?' }), 0);
+    showLoading('loadingDriveBackground', 0, { done: '0', total: '?' });
     await refineDriveTimes(lng, lat, signal, {
       onlyEstimated: true,
       persistKey: cacheKey,
       onProgress: (done, total) => {
         showLoading(
-          t('loadingDriveBackground', { done: String(done), total: String(total) }),
-          total ? done / total : 0
+          'loadingDriveBackground',
+          total ? done / total : 0,
+          { done: String(done), total: String(total) }
         );
       }
     });
@@ -3036,6 +3604,7 @@ function dismissWelcome() {
   if (!ws) return;
   welcomeVisible = false;
   ws.classList.add('fade-out');
+  refreshLoadingLang();
   setTimeout(() => {
     ws.classList.add('hidden');
     // 欢迎屏卸掉后强制刷新底图尺寸与瓦片（缓存路径常在此之前就已 render）
@@ -3052,7 +3621,7 @@ async function navigateToCityFromHistory(city) {
   // 已是当前城市且地图在前：无需重载
   if (city === currentCityName && !welcomeVisible) return;
 
-  showLoading(t('loading'));
+  showLoading('loading');
   document.getElementById('city-search').value = city;
   try {
     const lang = window.LANG?.code || 'zh-CN';
@@ -3088,6 +3657,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+  const backBtn = document.getElementById('back-home-btn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => showWelcome());
+  }
 });
 
 document.addEventListener('keydown', (e) => {
@@ -3101,7 +3674,7 @@ document.addEventListener('keydown', (e) => {
 async function welcomeSelectCity(name) {
   dismissWelcome();
   // 立即同步四处：标题、图例、URL、搜索框
-  showLoading(t('loading'));
+  showLoading('loading');
   document.getElementById("title-sub").textContent = t('subtitle', { city: name });
   document.getElementById("legend-origin").textContent = t('originCity', { city: name });
   document.title = t('pageTitle', { city: name });
@@ -3147,7 +3720,7 @@ async function welcomeSelectCity(name) {
             results.style.display = 'none';
             input.value = item.name;
             dismissWelcome();
-            showLoading(t('loading'));
+            showLoading('loading');
             document.getElementById('city-search').value = item.name;
             await switchCity(item.name, item.lon, item.lat, item.countryCode);
           };
@@ -3181,7 +3754,7 @@ async function welcomeSelectCity(name) {
     document.getElementById("legend-origin").textContent = `${_originPrefix} (${urlCity})`;
     document.title = urlCity;
     searchInput.value = urlCity;
-    showLoading(t('loading') || '...');
+    showLoading('loading');
 
     try {
       const lang = window.LANG?.code || 'zh-CN';
